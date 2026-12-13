@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연맹 보상 추첨</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe5cf,#17140f);--card:light-dark(#fbf6ea,#221e17);--ink:light-dark(#2a2118,#efe5cf);--mut:light-dark(#76664f,#a8987d);--line:light-dark(#d6c7a6,#3b3428);--acc:light-dark(#b3261e,#ef6a5c);--ok:light-dark(#2f6b3a,#7fc28b);--paper:light-dark(#fffdf6,#100e0a);--board:#211a12;--boardInk:#efe5cf}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+input{min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);width:100%}
+textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:10px;resize:vertical}
+h2{font:800 19px/1.3 "Noto Sans KR",sans-serif;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.mut{color:var(--mut);font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.top{background:var(--ink);color:var(--bg);padding-block:20px}
+.top h1{font:400 clamp(30px,4.5vw,46px)/1.05 "Black Han Sans",sans-serif;margin:0}
+.top p{margin:6px 0 0;opacity:.8;font-size:15px}
+.langs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.langs button{min-height:36px;padding:0 12px;font-size:14px;border-radius:99px;border:1px solid currentColor;background:none;color:inherit;opacity:.8}
+.langs button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:14px;font-weight:600}
+.chip{padding:4px 12px;border-radius:99px;border:1px solid currentColor;opacity:.85}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;opacity:1}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.chip.on .dot{animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+.stage{background:var(--board);color:var(--boardInk);border-radius:16px;padding:clamp(18px,3vw,32px);border:3px solid #4a3a26;box-shadow:inset 0 0 0 6px #2c2318}
+.st-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.st-t{font:400 clamp(24px,3.4vw,36px)/1.1 "Black Han Sans",sans-serif;margin:0}
+.st-s{font-size:15px;color:#c9b894}
+.mach{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center;margin:18px 0}
+@media(max-width:700px){.mach{grid-template-columns:minmax(0,1fr)}.drumw{max-width:240px;margin:0 auto}}
+.drumw{position:relative;width:100%}
+.mach{position:relative}
+.eb{position:absolute;left:0;top:0;z-index:3;border-radius:50%;pointer-events:none;box-shadow:inset -4px -6px 9px rgba(0,0,0,.35),inset 4px 4px 7px rgba(255,255,255,.5),0 6px 14px rgba(0,0,0,.5)}
+.drum{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),rgba(255,255,255,.06) 38%,rgba(0,0,0,.25) 75%),#3a2d1f;border:10px solid #8a7458;box-shadow:inset 0 0 30px rgba(0,0,0,.6),0 0 0 4px #4a3a26;overflow:hidden}
+.drum i{position:absolute;left:calc(50% - 6%);top:calc(50% - 6%);width:12%;aspect-ratio:1;border-radius:50%;box-shadow:inset -3px -4px 6px rgba(0,0,0,.35),inset 3px 3px 5px rgba(255,255,255,.5);animation:tumble var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
+.drum.fast i{animation-duration:calc(var(--d) / 4)}
+@keyframes tumble{0%{transform:translate(var(--x1),var(--y1))}33%{transform:translate(var(--x2),var(--y2))}66%{transform:translate(var(--x3),var(--y3))}100%{transform:translate(var(--x4),var(--y4))}}
+.chute{width:26%;height:26px;margin:-4px auto 0;background:#8a7458;border-radius:0 0 10px 10px}
+.slot{min-height:clamp(170px,24vw,240px);border-radius:14px;background:#120e09;border:2px solid #5a4630;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:18px}
+.slot .lab{font-size:15px;font-weight:600;color:#c9b894}
+.bb{width:clamp(76px,11vw,104px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:400 clamp(30px,4.6vw,44px)/1 "Black Han Sans",sans-serif;background:#4a3a26;color:#a8987d;box-shadow:inset -6px -8px 12px rgba(0,0,0,.35),inset 6px 6px 10px rgba(255,255,255,.35)}
+.bb.roll{animation:wob .25s linear infinite}
+@keyframes wob{50%{transform:rotate(14deg) scale(.94)}}
+.slot .nm{font:400 clamp(28px,5.4vw,56px)/1.1 "Black Han Sans",sans-serif;overflow-wrap:anywhere}
+.slot .nm.roll{color:#a8987d}
+.slot .nm.sm{font-size:clamp(20px,3vw,30px)}
+.c0{background:#f4b400;color:#2a2118}.c1{background:#3c9ee0;color:#fff}.c2{background:#e2483d;color:#fff}.c3{background:#8f8f8f;color:#fff}.c4{background:#5bb349;color:#fff}
+
+.slot.hit .bb,.slot.hit .nm{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:.3}to{transform:none;opacity:1}}
+.prog{height:8px;border-radius:99px;background:#3b3428;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#f4b400;transition:width .3s}
+.wins{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px 10px}
+.wins li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:drop .5s cubic-bezier(.3,1.4,.6,1)}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+.wins b{width:58px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:400 24px/1 "Black Han Sans",sans-serif;box-shadow:inset -4px -5px 8px rgba(0,0,0,.35),inset 4px 4px 7px rgba(255,255,255,.45)}
+.wins span{font-weight:800;font-size:15px;overflow-wrap:anywhere;line-height:1.3}
+.st-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.st-f button{background:#2c2318;border-color:#5a4630;color:#efe5cf}
+.toast{min-height:22px;font-size:14px;font-weight:600;margin-top:8px;color:#7fc28b}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:20px}
+.grid.solo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.qn{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.qn input{width:96px;text-align:center;font-weight:800;font-size:24px;min-height:52px}
+.qn #minus,.qn #plus{min-width:52px;min-height:52px}
+.qn button{min-width:52px;padding:0 10px}
+.qn button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.names{display:flex;flex-wrap:wrap;gap:6px;max-height:320px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);margin-top:8px}
+.names button{min-height:36px;padding:0 10px;font-size:14px;font-weight:600;border-radius:99px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.names button[aria-pressed=false]{background:none;color:var(--mut);border-color:var(--line);text-decoration:line-through}
+.rec{border-top:1px solid var(--line);padding:12px 0}
+.rec:first-of-type{border-top:0}
+.rec h3{margin:0;font-size:16px;font-weight:800}
+.rec .w{margin:4px 0 0;font-size:15px;overflow-wrap:anywhere}
+.rec details{margin-top:6px}
+.rec summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
+.rec .ent{font-size:14px;color:var(--mut);overflow-wrap:anywhere;margin:6px 0}
+.rec code{font-size:13px;overflow-wrap:anywhere}
+.rec .v{font-weight:600;font-size:14px;margin-top:6px}
+.rec .v.ok{color:var(--ok)}.rec .v.bad{color:var(--acc)}
+.rec .btns button{min-height:36px;font-size:14px}
+.msg{font-size:14px;font-weight:600;color:var(--acc);min-height:20px;margin-top:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:800;font-size:17px}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.lad{position:relative}
+.lrow{display:grid;gap:0}
+.lrow div{text-align:center;font-weight:800;font-size:14px;padding:6px 2px;overflow-wrap:anywhere;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lrow .dt{width:14px;height:14px;border-radius:50%;flex:none}
+.ltop div{color:#c9b894;transition:color .2s}
+.ltop div.on{color:#fff}
+.lbot div{background:#120e09;border:1px solid #5a4630;border-radius:8px;margin:0 3px;color:#efe5cf;min-height:56px;justify-content:center}
+.lbot div.w{background:#b3261e;border-color:#ef6a5c;color:#fff}
+.lbot small{font-size:13px;font-weight:600;color:#f4d27a}
+.lbot div.w small{color:#fff3c4}
+.lad svg{display:block;width:100%}
+.lres{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.lres li{display:flex;gap:8px;align-items:center;background:#efe5cf;color:#2a2118;border-radius:8px;padding:8px 10px;font-weight:800;animation:pop .4s ease-out;overflow-wrap:anywhere}
+.lres li.w{background:#f4b400}
+.lres .dt{width:14px;height:14px;border-radius:50%;flex:none}
+.scroll{overflow-x:auto}
+.lanes{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.lane{display:grid;grid-template-columns:minmax(70px,150px) minmax(0,1fr);gap:8px;align-items:center}
+.lane .who{font-weight:800;font-size:14px;overflow-wrap:anywhere;line-height:1.2;display:flex;gap:6px;align-items:center}
+.lane .who.w{color:#f4d27a}
+.lane .who em{font-style:normal;font-size:12px;color:#c9b894;font-weight:600}
+.trk{position:relative;height:62px;border-radius:8px;background:repeating-linear-gradient(90deg,#2c2318 0 38px,#30261a 38px 76px);border:1px solid #4a3a26;overflow:hidden}
+.trk::after{content:"";position:absolute;right:10px;top:0;bottom:0;width:10px;background:repeating-linear-gradient(0deg,#efe5cf 0 6px,#120e09 6px 12px)}
+.trk .tk{position:absolute;top:4px;left:0;width:92px;height:54px}
+.trk .tk svg{width:100%;height:100%;display:block}
+.trk.run .tk svg{animation:rumble .18s linear infinite}
+@keyframes rumble{50%{transform:translateY(-1.5px)}}
+.trk .pl{position:absolute;left:12px;top:50%;transform:translateY(-50%);font:400 20px/1 "Black Han Sans",sans-serif;color:#f4d27a}
+.trk .none{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:#a8987d}
+.rlights{display:flex;gap:10px;justify-content:center;margin:0 0 12px}
+.rlights[hidden]{display:none}
+.rlights i{width:30px;height:30px;border-radius:50%;background:#3a2020;border:3px solid #120e09;box-shadow:inset 0 0 6px rgba(0,0,0,.6)}
+.rlights i.on{background:#ff2a1a;box-shadow:0 0 14px #ff2a1a}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;align-items:start}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+#rc{display:block;width:100%;border-radius:10px;border:2px solid #5a4630}
+.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.board li{display:grid;grid-template-columns:26px 12px minmax(0,1fr) auto;gap:8px;align-items:center;background:#2c2318;border-radius:6px;padding:6px 8px;font-weight:800;font-size:14px}
+.board li.w{background:#f4b400;color:#2a2118}
+.board b{text-align:center}.board i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #120e09}
+.board span{overflow-wrap:anywhere}.board em{font-style:normal;font-size:12px;opacity:.8}
+#uc{display:block;width:100%;border-radius:10px;border:2px solid #5a4630;background:#1a150f}
+.brk{display:flex;gap:14px;min-width:max-content;align-items:stretch}
+.brk .rd{display:flex;flex-direction:column;justify-content:space-around;gap:8px;min-width:130px}
+.brk .rd h4{margin:0 0 4px;font-size:13px;color:#c9b894;text-align:center}
+.brk .m{border:1px solid #5a4630;border-radius:8px;overflow:hidden;background:#120e09}
+.brk .m.now{border-color:#f4b400;box-shadow:0 0 0 2px #f4b400}
+.brk .m div{padding:4px 8px;font-size:13px;font-weight:700;min-height:26px;overflow-wrap:anywhere;color:#a8987d}
+.brk .m div+div{border-top:1px solid #3b3428}
+.brk .m div.w{color:#2a2118;background:#f4b400}
+.brk .m div.l{text-decoration:line-through;opacity:.6}
+.brk .m div.k{color:#efe5cf}
+.garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.garage button{height:auto;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#2c2318;border-color:#5a4630;color:#efe5cf;font-size:13px}
+.garage button svg{width:72px;height:42px}
+.garage button.taken{opacity:.45}
+.garage button[aria-pressed=true]{outline:3px solid #f4b400}
+.lane .who button{min-height:36px;padding:0 10px;font-size:14px;background:#2c2318;border-color:#5a4630;color:#efe5cf}
+.lane .who button[aria-pressed=true]{background:#f4b400;color:#2a2118;border-color:#f4b400}
+.wheelw{position:relative;width:min(100%,460px);margin:14px auto 0}
+.wheelw svg{display:block;width:100%;height:auto}
+.wwins{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wwins li{background:#f4b400;color:#2a2118;border-radius:99px;padding:8px 16px;font-weight:800;animation:pop .4s ease-out}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.dlg .card{max-width:440px;width:100%}
+.dlg p{font-size:17px;font-weight:600;margin:0 0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="langs" role="group" aria-label="Language"><button type="button" data-lang="ko" lang="ko">한국어</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="de" lang="de">Deutsch</button><button type="button" data-lang="id" lang="id">Indonesia</button><button type="button" data-lang="pt" lang="pt-BR">Português (BR)</button><button type="button" data-lang="zh" lang="zh-TW">繁體中文 (台灣)</button></div>
+  <h1 data-t="title">연맹 보상 추첨</h1>
+  <p data-t="sub">모두가 같은 화면으로 추첨을 함께 봅니다.</p>
+  <div class="chips"><span class="chip" id="conn"><span class="dot"></span><span id="connT">연결 중</span></span><span class="chip" id="peers" hidden></span><span class="chip" id="mode"></span><button id="login" class="chip" style="background:none;color:inherit;cursor:pointer;min-height:32px" data-t="login">운영진 로그인</button><button id="logout" class="chip" hidden style="background:none;color:inherit;cursor:pointer;min-height:32px" data-t="logout">로그아웃</button></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<nav class="tabs"><a href="#lotto" id="tabL" data-t="tabLotto">로또 추첨</a><a href="#ladder" id="tabD" data-t="tabLadder">사다리 타기</a><a href="#race" id="tabR" data-t="tabRace">탱크 경주</a><a href="#wheel" id="tabW" data-t="tabWheel">돌림판</a><a href="#tour" id="tabU" data-t="tabTour">영웅 토너먼트</a></nav>
+<div id="v-lotto">
+<section class="stage" aria-live="polite">
+  <div class="st-h"><h2 class="st-t" id="stT">연맹 보상 추첨</h2><span class="st-s" id="stWhen"></span></div>
+  <div class="st-s" id="stInfo" style="margin-top:4px"></div>
+  <div class="mach" id="mach"><i class="eb" id="eb" hidden></i><div class="drumw"><div class="drum" id="drum"></div><div class="chute" id="chute"></div></div>
+  <div><div class="slot" id="slot"><span class="lab" id="slotLab"></span><span class="bb" id="bb">?</span><span class="nm" id="slotNm">-</span></div>
+  <div class="prog" style="margin-top:12px"><i id="prog"></i></div></div></div>
+  <ol class="wins" id="wins"></ol>
+  <div class="st-f"><button id="copy" hidden data-t="copyRes">결과 복사</button><button id="replay" hidden data-t="replay">다시 보기</button></div>
+  <div class="toast" id="toast" role="status"></div>
+</section>
+
+<div class="grid solo" id="grid">
+<section class="card" id="admin" hidden aria-labelledby="hA">
+  <h2 id="hA" data-t="newDraw">새 추첨</h2>
+  <label class="f" for="rname" data-t="rname">보상 이름</label>
+  <input id="rname" maxlength="40" data-tp="rnamePh">
+  <label class="f" for="cnt" data-t="count">당첨 인원</label>
+  <div class="qn" id="qn"><button id="minus" aria-label="-1" style="font-size:22px">-</button><input id="cnt" type="number" inputmode="numeric" min="1" max="999" value="5"><button id="plus" aria-label="+1" style="font-size:22px">+</button><span style="width:8px"></span><button data-n="5">5</button><button data-n="10">10</button><button data-n="20">20</button><button data-n="30">30</button></div>
+  <label class="f" data-t="people">참가자</label>
+  <div class="btns"><button id="selAll" data-t="all">모두 선택</button><button id="selNone" data-t="none">모두 해제</button><button id="editR" data-t="editRoster">명부 고치기</button></div>
+  <div class="mut" style="margin-top:8px"><span id="selN"></span>. <span data-t="tapHint">이름을 누르면 빠지거나 다시 들어갑니다.</span></div>
+  <div class="names" id="names"></div>
+  <div id="rEdit" hidden>
+    <p class="mut" data-t="rosterHint">한 줄에 한 명씩 적어 주세요.</p>
+    <textarea id="rText" rows="10" spellcheck="false" aria-label="roster"></textarea>
+    <div class="btns" style="margin-top:8px"><button class="pri" id="rSave" data-t="save">저장</button><button id="rCancel" data-t="cancel">취소</button></div>
+  </div>
+  <label class="f" for="extra" data-t="extra">명부에 없는 사람 추가 (한 줄에 한 명)</label>
+  <textarea id="extra" rows="3" spellcheck="false"></textarea>
+  <div class="btns" style="margin-top:14px"><button class="pri" id="go" data-t="start" style="font-size:18px;min-height:52px;padding:0 28px">추첨 시작</button></div>
+  <div class="msg" id="aMsg" role="status"></div>
+</section>
+
+<section class="card" aria-labelledby="hR">
+  <h2 id="hR" data-t="records">추첨 기록</h2>
+  <p class="mut" data-t="fairNote" style="margin-top:-6px"></p>
+  <div id="recs"><p class="mut" data-t="loading">불러오는 중</p></div>
+</section>
+</div>
+</div>
+
+<div id="v-ladder" hidden>
+<section class="stage" aria-live="polite">
+  <div class="st-h"><h2 class="st-t" id="lT">사다리 타기</h2><span class="st-s" id="lWhen"></span></div>
+  <div class="st-s" id="lInfo" style="margin-top:4px"></div>
+  <div class="slot" id="lSlot" style="min-height:0;margin:14px 0;padding:12px"><span class="lab" id="lLab"></span><span class="nm sm" id="lNm"></span></div>
+  <div class="scroll"><div class="lad" id="lad"></div></div>
+  <ol class="lres" id="lres"></ol>
+  <div class="st-f"><button id="lcopy" hidden data-t="copyRes">결과 복사</button><button id="lreplay" hidden data-t="replay">다시 보기</button></div>
+  <div class="toast" id="ltoast" role="status"></div>
+</section>
+<div class="grid solo" id="lgrid">
+<section class="card" id="ladmin" hidden aria-labelledby="hLA">
+  <h2 id="hLA" data-t="ladNew">새 사다리</h2>
+  <label class="f" for="lname" data-t="ladName">사다리 이름</label>
+  <input id="lname" maxlength="40" data-tp="rnamePh">
+  <label class="f" data-t="ladPeople">참가자 (2명에서 20명)</label>
+  <div class="btns"><button id="lNone" data-t="none">모두 해제</button></div>
+  <div class="mut" style="margin-top:8px"><span id="lSelN"></span>. <span data-t="ladPick">명부에서 누르면 참가자로 들어갑니다.</span></div>
+  <div class="names" id="lnames"></div>
+  <label class="f" for="lextra" data-t="extra">명부에 없는 사람 추가</label>
+  <textarea id="lextra" rows="2" spellcheck="false"></textarea>
+  <label class="f" for="lwin" data-t="ladWinN">당첨 칸 수</label>
+  <div class="qn"><button id="lminus" aria-label="-1" style="font-size:22px">-</button><input id="lwin" type="number" inputmode="numeric" min="0" max="20" value="1"><button id="lplus" aria-label="+1" style="font-size:22px">+</button></div>
+  <label class="f" for="llabs" data-t="ladCustom">결과 칸 직접 쓰기</label>
+  <textarea id="llabs" rows="3" spellcheck="false"></textarea>
+  <div class="btns" style="margin-top:14px"><button class="pri" id="lgo" data-t="ladStart" style="font-size:18px;min-height:52px;padding:0 28px">사다리 시작</button></div>
+  <div class="msg" id="lMsg" role="status"></div>
+</section>
+<section class="card" aria-labelledby="hLR">
+  <h2 id="hLR" data-t="ladRecs">사다리 기록</h2>
+  <p class="mut" data-t="ladFair" style="margin-top:-6px"></p>
+  <div id="lrecs"><p class="mut" data-t="loading">불러오는 중</p></div>
+</section>
+</div>
+</div>
+<div id="v-race" hidden>
+<section class="stage" aria-live="polite">
+  <div class="st-h"><h2 class="st-t" id="rT"></h2><span class="st-s" id="rWhen"></span></div>
+  <div class="st-s" id="rInfo" style="margin-top:4px"></div>
+  <div class="slot" id="rSlot" style="min-height:0;margin:14px 0;padding:12px"><span class="lab" id="rLab"></span><span class="nm sm" id="rNm"></span></div>
+  <div class="lanes" id="lanes"></div>
+  <div id="rRun" hidden><div class="st-f" style="margin:0 0 10px"><button id="rsnd" data-t="soundOn">소리 켜기</button></div><div class="rlights" id="rlights"><i></i><i></i><i></i><i></i><i></i></div><div class="rgrid"><canvas id="rc" aria-hidden="true"></canvas><ol class="board" id="board"></ol></div></div>
+  <div id="rLobby" hidden>
+    <p class="st-s" id="rHow"></p>
+    <div class="garage" id="garage"></div>
+    <div class="st-f"><button class="pri" id="rgo" data-t="raceGo" style="background:#b3261e;border-color:#b3261e;color:#fff"></button><button id="rclose" data-t="raceCancel"></button></div>
+    <div class="msg" id="rLMsg" role="status" style="color:#ef6a5c"></div>
+  </div>
+  <div class="st-f"><button id="rcopy" hidden data-t="copyRes"></button><button id="rreplay" hidden data-t="replay"></button></div>
+  <div class="toast" id="rtoast" role="status"></div>
+</section>
+<div class="grid solo" id="rgrid">
+<section class="card" id="radmin" hidden aria-labelledby="hrA">
+  <h2 id="hrA" data-t="raceNew"></h2>
+  <label class="f" for="rname" data-t="rname"></label>
+  <input id="rname" maxlength="40" data-tp="rnamePh">
+  <label class="f" data-t="racePeople"></label>
+  <div class="btns"><button id="rNone" data-t="none"></button></div>
+  <div class="mut" style="margin-top:8px"><span id="rSelN"></span>. <span data-t="ladPick"></span></div>
+  <div class="names" id="rnames"></div>
+  <label class="f" for="rextra" data-t="extra"></label>
+  <textarea id="rextra" rows="2" spellcheck="false"></textarea>
+  <label class="f" for="rwin" data-t="raceWinN"></label>
+  <div class="qn"><button id="rminus" aria-label="-1" style="font-size:22px">-</button><input id="rwin" type="number" inputmode="numeric" min="1" max="29" value="1"><button id="rplus" aria-label="+1" style="font-size:22px">+</button></div>
+  <div class="btns" style="margin-top:14px"><button class="pri" id="ropen" data-t="raceOpen" style="font-size:18px;min-height:52px;padding:0 28px"></button></div>
+  <div class="msg" id="rMsg" role="status"></div>
+</section>
+<section class="card"><h2 data-t="raceRecs"></h2><p class="mut" data-t="raceFair" style="margin-top:-6px"></p><div id="rrecs"></div></section>
+</div>
+</div>
+
+<div id="v-wheel" hidden>
+<section class="stage" aria-live="polite">
+  <div class="st-h"><h2 class="st-t" id="wT"></h2><span class="st-s" id="wWhen"></span></div>
+  <div class="st-s" id="wInfo" style="margin-top:4px"></div>
+  <div class="slot" id="wSlot" style="min-height:0;margin:14px 0;padding:12px"><span class="lab" id="wLab"></span><span class="nm sm" id="wNm"></span></div>
+  <div class="wheelw"><svg viewBox="-110 -118 220 228" id="wsvg" aria-hidden="true"><g id="wg"></g><circle r="12" fill="#efe5cf" stroke="#2a2118" stroke-width="3"/><path d="M0 -92 L-11 -116 L11 -116 Z" fill="#e2483d" stroke="#efe5cf" stroke-width="2.5"/></svg></div>
+  <ol class="wwins" id="wwins"></ol>
+  <div class="st-f"><button id="wcopy" hidden data-t="copyRes"></button><button id="wreplay" hidden data-t="replay"></button></div>
+  <div class="toast" id="wtoast" role="status"></div>
+</section>
+<div class="grid solo" id="wgrid">
+<section class="card" id="wadmin" hidden aria-labelledby="hwA">
+  <h2 id="hwA" data-t="wheelNew"></h2>
+  <label class="f" for="wname" data-t="rname"></label>
+  <input id="wname" maxlength="40" data-tp="rnamePh">
+  <label class="f" data-t="wheelPeople"></label>
+  <div class="btns"><button id="wNone" data-t="none"></button></div>
+  <div class="mut" style="margin-top:8px"><span id="wSelN"></span>. <span data-t="ladPick"></span></div>
+  <div class="names" id="wnames"></div>
+  <label class="f" for="wextra" data-t="extra"></label>
+  <textarea id="wextra" rows="2" spellcheck="false"></textarea>
+  <label class="f" for="wwin" data-t="count"></label>
+  <div class="qn"><button id="wminus" aria-label="-1" style="font-size:22px">-</button><input id="wwin" type="number" inputmode="numeric" min="1" max="29" value="1"><button id="wplus" aria-label="+1" style="font-size:22px">+</button></div>
+  <div class="btns" style="margin-top:14px"><button class="pri" id="wgo" data-t="wheelGo" style="font-size:18px;min-height:52px;padding:0 28px"></button></div>
+  <div class="msg" id="wMsg" role="status"></div>
+</section>
+<section class="card"><h2 data-t="wheelRecs"></h2><p class="mut" data-t="fairNote" style="margin-top:-6px"></p><div id="wrecs"></div></section>
+</div>
+</div>
+<div id="v-tour" hidden>
+<section class="stage" aria-live="polite">
+  <div class="st-h"><h2 class="st-t" id="uT"></h2><span class="st-s" id="uWhen"></span></div>
+  <div class="st-s" id="uInfo" style="margin-top:4px"></div>
+  <div class="slot" id="uSlot" style="min-height:0;margin:14px 0;padding:12px"><span class="lab" id="uLab"></span><span class="nm sm" id="uNm"></span></div>
+  <canvas id="uc" aria-hidden="true"></canvas>
+  <div class="scroll" style="margin-top:14px"><div class="brk" id="brk"></div></div>
+  <div class="st-f"><button id="ucopy" hidden data-t="copyRes"></button><button id="ureplay" hidden data-t="replay"></button></div>
+  <div class="toast" id="utoast" role="status"></div>
+</section>
+<div class="grid solo" id="ugrid">
+<section class="card" id="uadmin" hidden aria-labelledby="huA">
+  <h2 id="huA" data-t="tourNew"></h2>
+  <label class="f" for="uname" data-t="rname"></label>
+  <input id="uname" maxlength="40" data-tp="rnamePh">
+  <label class="f" data-t="tourPeople"></label>
+  <div class="btns"><button id="uNone" data-t="none"></button></div>
+  <div class="mut" style="margin-top:8px"><span id="uSelN"></span>. <span data-t="ladPick"></span></div>
+  <div class="names" id="unames"></div>
+  <label class="f" for="uextra" data-t="extra"></label>
+  <textarea id="uextra" rows="2" spellcheck="false"></textarea>
+  <label class="f" for="uwin" data-t="tourWinN"></label>
+  <div class="qn"><button id="uminus" aria-label="-1" style="font-size:22px">-</button><input id="uwin" type="number" inputmode="numeric" min="1" max="4" value="1"><button id="uplus" aria-label="+1" style="font-size:22px">+</button></div>
+  <p class="mut" data-t="tourWinHint"></p>
+  <div class="btns" style="margin-top:14px"><button class="pri" id="ugo" data-t="tourGo" style="font-size:18px;min-height:52px;padding:0 28px"></button></div>
+  <div class="msg" id="uMsg" role="status"></div>
+</section>
+<section class="card"><h2 data-t="tourRecs"></h2><p class="mut" data-t="tourFair" style="margin-top:-6px"></p><div id="urecs"></div></section>
+</div>
+</div>
+<section class="card" id="supAdm" hidden style="margin-top:20px"><h2 data-t="admTitle">운영진 관리</h2><p class="mut" data-t="admHint"></p>
+<div class="btns"><input id="admEmail" type="email" placeholder="name@gmail.com" style="max-width:320px"><button class="pri" id="admAdd" data-t="admAdd">추가</button></div><ul id="admList" style="padding-left:18px"></ul><div class="msg" id="admMsg"></div></section>
+</div></main>
+
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="card"><p id="dlgT"></p><div class="btns"><button class="pri" id="dlgY" data-t="yes">예</button><button id="dlgN" data-t="no">아니오</button></div></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+window.FB=null;window.FBAUTH=null;
+try{firebase.initializeApp({apiKey:"AIzaSyBTPwa-6YHmtOvP_owWpVEStzFiYsjNk1A",authDomain:"hid-draw.firebaseapp.com",projectId:"hid-draw",storageBucket:"hid-draw.firebasestorage.app",messagingSenderId:"997546982439",appId:"1:997546982439:web:1b9e327af9597919d96202"});
+  window.FB=firebase.firestore();window.FBAUTH=firebase.auth()}catch(e){console.error(e)}
+window.FBUSER=new Promise(res=>{if(!window.FBAUTH)return res(null);const off=window.FBAUTH.onAuthStateChanged(u=>{off();res(u)})});
+window.FBROLE=(async()=>{const u=await window.FBUSER;if(!u||!window.FB)return{admin:false,sup:false,email:''};const em=(u.email||'').toLowerCase();let sup=false,admin=false;
+  try{await window.FB.collection('admins').limit(1).get();sup=true;admin=true}catch(e){}
+  if(!admin){try{const d=await window.FB.doc('admins/'+em).get();admin=d.exists}catch(e){}}
+  if(!admin){try{await window.FB.doc('live/ping').get();}catch(e){}}
+  return{admin,sup,email:em}})();
+window.APP={use:async n=>n==='db'?window.FB:n==='user'?{can:async()=>(await window.FBROLE).admin}:null};
+</script>
+<script>
+{
+const LANGS=['ko','en','de','id','pt','zh'];
+const T={
+title:['연맹 보상 추첨','Alliance Reward Draw','Allianz-Belohnungsverlosung','Undian Hadiah Aliansi','Sorteio de Recompensas da Aliança','聯盟獎勵抽籤'],
+sub:['모두가 같은 화면으로 추첨을 함께 봅니다.','Everyone watches the same draw at the same time.','Alle sehen die gleiche Verlosung zur gleichen Zeit.','Semua menonton undian yang sama pada waktu yang sama.','Todos assistem ao mesmo sorteio ao mesmo tempo.','所有人同時觀看同一場抽籤。'],
+conning:['연결 중','Connecting','Verbinde','Menghubungkan','Conectando','連線中'],
+live:['실시간 연결됨','Live','Live verbunden','Terhubung langsung','Ao vivo','即時連線中'],
+offline:['연결 안 됨','Not connected','Nicht verbunden','Tidak terhubung','Sem conexão','未連線'],
+watch:['보는 사람 {0}명','{0} watching','{0} schauen zu','{0} menonton','{0} assistindo','{0} 人觀看中'],
+modeA:['운영진 모드','Officer mode','Offiziersmodus','Mode pengurus','Modo oficial','管理模式'],
+modeV:['시청 전용','View only','Nur ansehen','Hanya menonton','Somente assistir','僅觀看'],
+idle:['아직 추첨이 없습니다','No draw yet','Noch keine Verlosung','Belum ada undian','Nenhum sorteio ainda','尚無抽籤'],
+soon:['곧 시작합니다','Starting soon','Startet gleich','Segera dimulai','Começando em breve','即將開始'],
+drawing:['추첨 중 {0} / {1}','Drawing {0} / {1}','Ziehung {0} / {1}','Mengundi {0} / {1}','Sorteando {0} / {1}','抽籤中 {0} / {1}'],
+done:['추첨 완료','Draw complete','Verlosung beendet','Undian selesai','Sorteio concluído','抽籤完成'],
+nth:['{0}번째 당첨','Winner {0}','Gewinner {0}','Pemenang {0}','Vencedor {0}','第 {0} 位得獎者'],
+ofN:['참가자 {0}명 중 {1}명 당첨','{1} winners from {0} entrants','{1} Gewinner aus {0} Teilnehmern','{1} pemenang dari {0} peserta','{1} vencedores entre {0} participantes','{0} 名參加者中抽出 {1} 名'],
+when:['한국 {0} (서버 {1})','{0} KST (Server {1})','{0} KST (Server {1})','{0} KST (Server {1})','{0} KST (Servidor {1})','韓國 {0} (伺服器 {1})'],
+copyRes:['결과 복사','Copy result','Ergebnis kopieren','Salin hasil','Copiar resultado','複製結果'],
+copied:['복사했습니다','Copied','Kopiert','Disalin','Copiado','已複製'],
+copyFail:['복사하지 못했습니다','Could not copy','Kopieren fehlgeschlagen','Gagal menyalin','Não foi possível copiar','無法複製'],
+replay:['다시 보기','Replay','Erneut ansehen','Putar ulang','Rever','重播'],
+resHead:['보상 추첨 결과','Reward draw result','Ergebnis der Belohnungsverlosung','Hasil undian hadiah','Resultado do sorteio','獎勵抽籤結果'],
+newDraw:['새 추첨','New draw','Neue Verlosung','Undian baru','Novo sorteio','新抽籤'],
+rname:['보상 이름','Reward name','Name der Belohnung','Nama hadiah','Nome da recompensa','獎勵名稱'],
+rnamePh:['예: 연말 이벤트 보상','e.g. Year end event reward','z.B. Jahresend-Event','contoh: Hadiah acara akhir tahun','ex.: Recompensa de fim de ano','例: 年末活動獎勵'],
+count:['당첨 인원','Number of winners','Anzahl Gewinner','Jumlah pemenang','Número de vencedores','得獎人數'],
+people:['참가자','Entrants','Teilnehmer','Peserta','Participantes','參加者'],
+selN:['{0}명 선택됨','{0} selected','{0} ausgewählt','{0} dipilih','{0} selecionados','已選 {0} 人'],
+all:['모두 선택','Select all','Alle auswählen','Pilih semua','Selecionar todos','全選'],
+none:['모두 해제','Clear all','Alle abwählen','Hapus semua','Limpar todos','全部取消'],
+tapHint:['이름을 누르면 빠지거나 다시 들어갑니다.','Tap a name to remove it or add it back.','Tippe auf einen Namen, um ihn zu entfernen oder wieder hinzuzufügen.','Ketuk nama untuk mengeluarkan atau memasukkan lagi.','Toque em um nome para tirar ou colocar de volta.','點名字可移除或加回。'],
+editRoster:['명부 고치기','Edit list','Liste bearbeiten','Ubah daftar','Editar lista','編輯名單'],
+rosterHint:['한 줄에 한 명씩 적어 주세요. 저장하면 모든 운영진에게 같은 명부가 보입니다.','One name per line. After saving, all officers see the same list.','Ein Name pro Zeile. Nach dem Speichern sehen alle Offiziere dieselbe Liste.','Satu nama per baris. Setelah disimpan, semua pengurus melihat daftar yang sama.','Um nome por linha. Depois de salvar, todos os oficiais veem a mesma lista.','每行一個名字。儲存後所有管理員看到同一份名單。'],
+extra:['명부에 없는 사람 추가 (한 줄에 한 명)','Add people not in the list (one per line)','Personen hinzufügen, die nicht in der Liste sind (eine pro Zeile)','Tambah orang yang tidak ada di daftar (satu per baris)','Adicionar pessoas fora da lista (uma por linha)','加入名單外的人 (每行一人)'],
+save:['저장','Save','Speichern','Simpan','Salvar','儲存'],
+cancel:['취소','Cancel','Abbrechen','Batal','Cancelar','取消'],
+start:['추첨 시작','Start draw','Verlosung starten','Mulai undian','Iniciar sorteio','開始抽籤'],
+confirm:['참가자 {0}명 중 {1}명을 뽑습니다. 시작하면 모두의 화면에서 바로 진행됩니다. 시작할까요?','Draw {1} from {0} entrants. It runs on everyone\'s screen right away. Start now?','{1} aus {0} Teilnehmern ziehen. Es läuft sofort auf allen Bildschirmen. Jetzt starten?','Undi {1} dari {0} peserta. Langsung berjalan di layar semua orang. Mulai sekarang?','Sortear {1} entre {0} participantes. Começa na tela de todos na hora. Iniciar agora?','從 {0} 名參加者中抽出 {1} 名。開始後所有人的畫面會立即進行。要開始嗎?'],
+yes:['예','Yes','Ja','Ya','Sim','是'],
+no:['아니오','No','Nein','Tidak','Não','否'],
+errCount:['당첨 인원은 1명 이상, 참가자 수 이하로 정해 주세요.','Winners must be at least 1 and not more than the entrants.','Gewinner: mindestens 1 und nicht mehr als die Teilnehmer.','Pemenang minimal 1 dan tidak lebih dari jumlah peserta.','Vencedores: no mínimo 1 e não mais que os participantes.','得獎人數需至少 1 人,且不超過參加人數。'],
+busy:['진행 중인 추첨이 끝난 뒤에 시작할 수 있습니다.','You can start after the current draw ends.','Du kannst nach dem Ende der aktuellen Verlosung starten.','Bisa dimulai setelah undian ini selesai.','Você pode iniciar depois que o sorteio atual acabar.','目前的抽籤結束後才能開始。'],
+saveFail:['저장하지 못했습니다. 다시 시도해 주세요.','Could not save. Please try again.','Speichern fehlgeschlagen. Bitte erneut versuchen.','Gagal menyimpan. Silakan coba lagi.','Não foi possível salvar. Tente de novo.','無法儲存。請再試一次。'],
+noDb:['공유 저장소에 연결되지 않아 추첨을 시작할 수 없습니다.','Cannot start: not connected to shared storage.','Start nicht möglich: keine Verbindung zum gemeinsamen Speicher.','Tidak bisa mulai: tidak terhubung ke penyimpanan bersama.','Não é possível iniciar: sem conexão com o armazenamento compartilhado.','未連線到共享儲存,無法開始。'],
+records:['추첨 기록','Draw records','Verlosungsprotokoll','Catatan undian','Registro de sorteios','抽籤紀錄'],
+noRec:['기록이 없습니다','No records','Keine Einträge','Tidak ada catatan','Sem registros','沒有紀錄'],
+loading:['불러오는 중','Loading','Wird geladen','Memuat','Carregando','載入中'],
+detail:['자세히','Details','Details','Detail','Detalhes','詳細'],
+entrants:['참가자 전체 명단','Full entrant list','Vollständige Teilnehmerliste','Daftar lengkap peserta','Lista completa de participantes','全部參加者名單'],
+code:['검증 코드','Check code','Prüfcode','Kode cek','Código de verificação','驗證碼'],
+verify:['다시 계산해서 확인','Recalculate and check','Neu berechnen und prüfen','Hitung ulang dan cek','Recalcular e verificar','重新計算確認'],
+ok:['일치합니다. 결과가 바뀌지 않았습니다.','Match. The result was not changed.','Stimmt überein. Das Ergebnis wurde nicht geändert.','Cocok. Hasil tidak diubah.','Confere. O resultado não foi alterado.','一致。結果未被更改。'],
+bad:['일치하지 않습니다.','Does not match.','Stimmt nicht überein.','Tidak cocok.','Não confere.','不一致。'],
+fairNote:['당첨자는 시작 버튼을 누르는 순간 무작위로 정해집니다. 검증 코드와 참가자 명단으로 누구나 다시 계산해 볼 수 있습니다.','Winners are picked at random when Start is pressed. Anyone can recalculate them from the check code and entrant list.','Die Gewinner werden beim Drücken von Start zufällig gezogen. Jeder kann sie mit Prüfcode und Teilnehmerliste nachrechnen.','Pemenang dipilih acak saat tombol Mulai ditekan. Siapa saja bisa menghitung ulang dengan kode cek dan daftar peserta.','Os vencedores são sorteados quando Iniciar é pressionado. Qualquer um pode recalcular com o código e a lista de participantes.','按下開始時隨機抽出得獎者。任何人都可以用驗證碼和參加者名單重新計算。'],
+del:['기록 삭제','Delete record','Eintrag löschen','Hapus catatan','Excluir registro','刪除紀錄'],
+login:['운영진 로그인','Officer login','Offizier-Login','Login pengurus','Login de oficial','管理員登入'],
+logout:['로그아웃','Log out','Abmelden','Keluar','Sair','登出'],
+notAdmin:['이 계정은 운영진으로 등록되지 않았습니다.','This account is not an officer.','Dieses Konto ist kein Offizier.','Akun ini bukan pengurus.','Esta conta não é de oficial.','此帳號不是管理員。'],
+admTitle:['운영진 관리','Officers','Offiziere','Pengurus','Oficiais','管理員'],
+admHint:['추첨을 돌릴 수 있는 구글 이메일을 추가하거나 뺄 수 있습니다.','Add or remove Google emails that can run draws.','Google-E-Mails hinzufügen oder entfernen, die Verlosungen starten dürfen.','Tambah atau hapus email Google yang boleh menjalankan undian.','Adicione ou remova e-mails do Google que podem fazer sorteios.','新增或移除可以進行抽籤的 Google 電子郵件。'],
+admAdd:['추가','Add','Hinzufügen','Tambah','Adicionar','新增'],
+tabLotto:['로또 추첨','Lottery draw','Lotterie','Undian lotre','Sorteio loteria','樂透抽籤'],
+tabLadder:['사다리 타기','Ladder game','Leiterspiel','Permainan tangga','Jogo da escada','爬梯子'],
+ladNew:['새 사다리','New ladder','Neue Leiter','Tangga baru','Nova escada','新梯子'],
+ladName:['사다리 이름','Ladder name','Name der Leiter','Nama tangga','Nome da escada','梯子名稱'],
+ladPeople:['참가자 (2명에서 20명)','Players (2 to 20)','Spieler (2 bis 20)','Pemain (2 sampai 20)','Jogadores (2 a 20)','參加者 (2 到 20 人)'],
+ladPick:['명부에서 누르면 참가자로 들어갑니다.','Tap names in the list to add players.','Tippe auf Namen, um Spieler hinzuzufügen.','Ketuk nama di daftar untuk menambah pemain.','Toque nos nomes para adicionar jogadores.','點名單中的名字加入參加者。'],
+ladWinN:['당첨 칸 수','Number of win slots','Anzahl Gewinnfelder','Jumlah kotak menang','Número de casas premiadas','中獎格數'],
+ladCustom:['결과 칸 직접 쓰기 (한 줄에 하나. 비우면 당첨과 꽝으로 채웁니다)','Write the result slots (one per line. If empty, Win and Blank are used)','Ergebnisfelder selbst schreiben (eins pro Zeile. Leer = Gewinn und Niete)','Tulis kotak hasil (satu per baris. Kosong = Menang dan Zonk)','Escreva as casas de resultado (uma por linha. Vazio = Prêmio e Nada)','自行填寫結果格 (每行一個。留空則用中獎和銘謝惠顧)'],
+ladStart:['사다리 시작','Start ladder','Leiter starten','Mulai tangga','Iniciar escada','開始爬梯子'],
+ladConfirm:['참가자 {0}명으로 사다리를 시작합니다. 시작하면 모두의 화면에서 바로 진행됩니다. 시작할까요?','Start the ladder with {0} players. It runs on everyone\'s screen right away. Start now?','Leiter mit {0} Spielern starten. Es läuft sofort auf allen Bildschirmen. Jetzt starten?','Mulai tangga dengan {0} pemain. Langsung berjalan di layar semua orang. Mulai sekarang?','Iniciar a escada com {0} jogadores. Começa na tela de todos na hora. Iniciar agora?','以 {0} 名參加者開始爬梯子。開始後所有人的畫面會立即進行。要開始嗎?'],
+ladErr:['참가자는 2명 이상 20명 이하로 정해 주세요.','Choose 2 to 20 players.','Wähle 2 bis 20 Spieler.','Pilih 2 sampai 20 pemain.','Escolha de 2 a 20 jogadores.','請選 2 到 20 名參加者。'],
+ladErrRes:['결과 칸이 참가자 수보다 많습니다.','There are more result slots than players.','Es gibt mehr Ergebnisfelder als Spieler.','Kotak hasil lebih banyak dari pemain.','Há mais casas de resultado que jogadores.','結果格比參加者多。'],
+ladIdle:['아직 사다리가 없습니다','No ladder yet','Noch keine Leiter','Belum ada tangga','Nenhuma escada ainda','尚無梯子'],
+ladGoing:['사다리 타는 중 {0} / {1}','Climbing {0} / {1}','Leiter {0} / {1}','Menuruni {0} / {1}','Descendo {0} / {1}','爬梯中 {0} / {1}'],
+ladInfo:['참가자 {0}명','{0} players','{0} Spieler','{0} pemain','{0} jogadores','{0} 名參加者'],
+ladRecs:['사다리 기록','Ladder records','Leiterprotokoll','Catatan tangga','Registro de escadas','梯子紀錄'],
+ladFair:['사다리 모양과 결과 칸 위치는 시작 버튼을 누르는 순간 무작위로 정해집니다. 검증 코드로 누구나 다시 계산해 볼 수 있습니다.','The ladder and the result slot order are made at random when Start is pressed. Anyone can recalculate them with the check code.','Leiter und Reihenfolge der Ergebnisfelder entstehen beim Drücken von Start zufällig. Jeder kann sie mit dem Prüfcode nachrechnen.','Tangga dan urutan kotak hasil dibuat acak saat Mulai ditekan. Siapa saja bisa menghitung ulang dengan kode cek.','A escada e a ordem das casas são feitas ao acaso quando Iniciar é pressionado. Qualquer um pode recalcular com o código.','按下開始時隨機產生梯子和結果格順序。任何人都可以用驗證碼重新計算。'],
+ladHead:['사다리 타기 결과','Ladder game result','Ergebnis des Leiterspiels','Hasil permainan tangga','Resultado do jogo da escada','爬梯子結果'],
+tabRace:['탱크 경주','Tank race','Panzerrennen','Balapan tank','Corrida de tanques','坦克賽跑'],
+tabWheel:['돌림판','Spin wheel','Glücksrad','Roda putar','Roleta','轉盤'],
+raceNew:['새 경주 준비','Set up a race','Rennen vorbereiten','Siapkan balapan','Preparar corrida','準備賽跑'],
+racePeople:['참가자 (2명에서 10명)','Racers (2 to 10)','Fahrer (2 bis 10)','Pembalap (2 sampai 10)','Corredores (2 a 10)','參賽者 (2 到 10 人)'],
+raceWinN:['당첨 인원 (먼저 들어온 순서)','Winners (first to finish)','Gewinner (die Schnellsten)','Pemenang (yang tercepat)','Vencedores (os primeiros)','得獎人數 (先到者)'],
+raceOpen:['차고 열기','Open the garage','Garage öffnen','Buka garasi','Abrir garagem','開啟車庫'],
+raceHowA:['이름을 누른 뒤 탱크를 누르세요. 참가자가 게임 채팅으로 알려 준 번호대로 정해 주세요.','Tap a name, then a tank. Use the number each racer gave in game chat.','Tippe auf einen Namen, dann auf einen Panzer. Nimm die Nummer, die der Fahrer im Spielchat genannt hat.','Ketuk nama, lalu tank. Pakai nomor yang diberikan pembalap di chat game.','Toque em um nome e depois em um tanque. Use o número que o corredor disse no chat do jogo.','先點名字,再點坦克。請依參賽者在遊戲聊天說的號碼設定。'],
+raceHowV:['탱크 고르는 중입니다. 원하는 탱크 번호를 게임 채팅으로 운영진에게 알려 주세요.','Tanks are being picked. Tell an officer your tank number in game chat.','Panzer werden gewählt. Nenne einem Offizier deine Panzernummer im Spielchat.','Tank sedang dipilih. Beri tahu pengurus nomor tank kamu di chat game.','Os tanques estão sendo escolhidos. Diga a um oficial o número do seu tanque no chat do jogo.','正在選坦克。請在遊戲聊天告訴管理員你想要的坦克號碼。'],
+noTank:['탱크 없음','No tank','Kein Panzer','Belum ada tank','Sem tanque','尚無坦克'],
+tankN:['{0}번 탱크','Tank {0}','Panzer {0}','Tank {0}','Tanque {0}','{0} 號坦克'],
+raceGo:['경주 시작','Start race','Rennen starten','Mulai balapan','Iniciar corrida','開始賽跑'],
+raceCancel:['차고 닫기','Close the garage','Garage schließen','Tutup garasi','Fechar garagem','關閉車庫'],
+raceNeedTank:['모든 참가자가 탱크를 골라야 시작할 수 있습니다.','Every racer needs a tank before the start.','Jeder Fahrer braucht vor dem Start einen Panzer.','Semua pembalap harus punya tank sebelum mulai.','Todos os corredores precisam de um tanque antes da largada.','所有參賽者都要先選好坦克才能開始。'],
+raceIdle:['아직 경주가 없습니다','No race yet','Noch kein Rennen','Belum ada balapan','Nenhuma corrida ainda','尚無賽跑'],
+raceLobby:['탱크 고르는 중','Picking tanks','Panzerwahl läuft','Memilih tank','Escolhendo tanques','選坦克中'],
+raceRun:['경주 중','Racing','Rennen läuft','Sedang balapan','Corrida em andamento','賽跑中'],
+raceConfirm:['참가자 {0}명, 당첨 {1}명으로 경주를 시작합니다. 시작하면 모두의 화면에서 바로 진행됩니다. 시작할까요?','Start the race with {0} racers and {1} winners. It runs on everyone\'s screen right away. Start now?','Rennen mit {0} Fahrern und {1} Gewinnern starten. Es läuft sofort auf allen Bildschirmen. Jetzt starten?','Mulai balapan dengan {0} pembalap dan {1} pemenang. Langsung berjalan di layar semua orang. Mulai sekarang?','Iniciar a corrida com {0} corredores e {1} vencedores. Começa na tela de todos na hora. Iniciar agora?','以 {0} 名參賽者、{1} 名得獎者開始賽跑。開始後所有人的畫面會立即進行。要開始嗎?'],
+closeQ:['차고를 닫을까요? 고른 탱크가 모두 지워집니다.','Close the garage? All tank picks will be removed.','Garage schließen? Alle Panzerwahlen werden gelöscht.','Tutup garasi? Semua pilihan tank akan dihapus.','Fechar a garagem? Todas as escolhas serão apagadas.','要關閉車庫嗎?所有坦克選擇都會刪除。'],
+tabTour:['영웅 토너먼트','Hero tournament','Heldenturnier','Turnamen pahlawan','Torneio de heróis','英雄錦標賽'],
+tourNew:['새 토너먼트','New tournament','Neues Turnier','Turnamen baru','Novo torneio','新錦標賽'],
+tourPeople:['참가자 (2명에서 16명)','Players (2 to 16)','Spieler (2 bis 16)','Pemain (2 sampai 16)','Jogadores (2 a 16)','參加者 (2 到 16 人)'],
+tourWinN:['당첨 인원','Number of winners','Anzahl Gewinner','Jumlah pemenang','Número de vencedores','得獎人數'],
+tourWinHint:['1명은 우승자, 2명은 결승 진출자, 3명과 4명은 4강 진출자까지 당첨입니다.','1 = champion, 2 = both finalists, 3 or 4 = semifinalists too.','1 = Sieger, 2 = beide Finalisten, 3 oder 4 = auch Halbfinalisten.','1 = juara, 2 = kedua finalis, 3 atau 4 = termasuk semifinalis.','1 = campeão, 2 = os dois finalistas, 3 ou 4 = semifinalistas também.','1 = 冠軍,2 = 兩位決賽者,3 或 4 = 包含四強。'],
+tourGo:['토너먼트 시작','Start tournament','Turnier starten','Mulai turnamen','Iniciar torneio','開始錦標賽'],
+tourErr:['참가자는 2명 이상 16명 이하로 정해 주세요.','Choose 2 to 16 players.','Wähle 2 bis 16 Spieler.','Pilih 2 sampai 16 pemain.','Escolha de 2 a 16 jogadores.','請選 2 到 16 名參加者。'],
+tourConfirm:['참가자 {0}명으로 토너먼트를 시작합니다. 시작하면 모두의 화면에서 바로 진행됩니다. 시작할까요?','Start the tournament with {0} players. It runs on everyone\'s screen right away. Start now?','Turnier mit {0} Spielern starten. Es läuft sofort auf allen Bildschirmen. Jetzt starten?','Mulai turnamen dengan {0} pemain. Langsung berjalan di layar semua orang. Mulai sekarang?','Iniciar o torneio com {0} jogadores. Começa na tela de todos na hora. Iniciar agora?','以 {0} 名參加者開始錦標賽。開始後所有人的畫面會立即進行。要開始嗎?'],
+tourIdle:['아직 토너먼트가 없습니다','No tournament yet','Noch kein Turnier','Belum ada turnamen','Nenhum torneio ainda','尚無錦標賽'],
+tourRecs:['토너먼트 기록','Tournament records','Turnierprotokoll','Catatan turnamen','Registro de torneios','錦標賽紀錄'],
+tourFair:['영웅 부대와 대진표, 전투 결과는 시작 버튼을 누르는 순간 무작위로 정해집니다. 검증 코드로 누구나 다시 계산해 볼 수 있습니다.','Squads, bracket and battles are set at random when Start is pressed. Anyone can recalculate them with the check code.','Trupps, Turnierbaum und Kämpfe werden beim Drücken von Start zufällig festgelegt. Jeder kann sie mit dem Prüfcode nachrechnen.','Pasukan, bagan dan pertempuran ditentukan acak saat Mulai ditekan. Siapa saja bisa menghitung ulang dengan kode cek.','Esquadrões, chaves e batalhas são sorteados quando Iniciar é pressionado. Qualquer um pode recalcular com o código.','按下開始時隨機決定部隊、對戰表和戰鬥結果。任何人都可以用驗證碼重新計算。'],
+tourHead:['영웅 토너먼트 결과','Hero tournament result','Ergebnis des Heldenturniers','Hasil turnamen pahlawan','Resultado do torneio de heróis','英雄錦標賽結果'],
+rd1:['결승','Final','Finale','Final','Final','決賽'],
+rd2:['4강','Semifinal','Halbfinale','Semifinal','Semifinal','四強'],
+rd4:['8강','Quarterfinal','Viertelfinale','Perempat final','Quartas de final','八強'],
+rd8:['16강','Round of 16','Achtelfinale','16 besar','Oitavas de final','十六強'],
+matchN:['{0} {1}경기','{0} match {1}','{0} Spiel {1}','{0} laga {1}','{0} jogo {1}','{0} 第 {1} 場'],
+winsB:['{0} 승리','{0} wins','{0} gewinnt','{0} menang','{0} vence','{0} 獲勝'],
+champ:['우승 {0}','Champion {0}','Sieger {0}','Juara {0}','Campeão {0}','冠軍 {0}'],
+runner:['준우승','Runner-up','Zweiter','Runner-up','Vice','亞軍'],
+semi:['4강','Semifinalist','Halbfinalist','Semifinalis','Semifinalista','四強'],
+bye:['부전승','Bye','Freilos','Bye','Folga','輪空'],
+h0:['철벽','Ironwall','Eisenwall','Tembok Baja','Muralha','鐵壁'],h1:['바위곰','Rock Bear','Felsbär','Beruang Batu','Urso de Pedra','岩熊'],
+h2:['칼날','Blade','Klinge','Bilah','Lâmina','刀鋒'],h3:['돌풍','Gale','Sturmböe','Angin Kencang','Rajada','疾風'],
+h4:['매의 눈','Hawkeye','Falkenauge','Mata Elang','Olho de Falcão','鷹眼'],h5:['그림자','Shade','Schatten','Bayangan','Sombra','暗影'],
+h6:['천둥','Thunder','Donner','Guntur','Trovão','雷霆'],h7:['화산','Volcano','Vulkan','Gunung Api','Vulcão','火山'],
+h8:['새벽','Dawn','Morgenrot','Fajar','Alvorada','黎明'],h9:['오로라','Aurora','Polarlicht','Aurora','Aurora Boreal','極光'],
+soundOn:['소리 켜기','Sound on','Ton an','Suara nyala','Ligar som','開啟聲音'],
+soundOff:['소리 끄기','Sound off','Ton aus','Suara mati','Desligar som','關閉聲音'],
+finalLap:['마지막 바퀴','FINAL LAP','LETZTE RUNDE','PUTARAN TERAKHIR','ÚLTIMA VOLTA','最後一圈'],
+photo:['사진 판정','PHOTO FINISH','FOTOFINISH','FOTO FINIS','FOTO DE CHEGADA','終點攝影'],
+lapsN:['{0}바퀴','{0} laps','{0} Runden','{0} putaran','{0} voltas','{0} 圈'],
+lapOf:['{0} / {1} 바퀴','Lap {0} / {1}','Runde {0} / {1}','Putaran {0} / {1}','Volta {0} / {1}','第 {0} / {1} 圈'],
+lapShort:['{0}바퀴','L{0}','R{0}','P{0}','V{0}','{0}圈'],
+leader:['선두 {0}','Leader {0}','Führung {0}','Memimpin {0}','Líder {0}','領先 {0}'],
+ev_mine:['{0} 지뢰 폭발','{0} hit a mine','{0} trifft eine Mine','{0} kena ranjau','{0} pisou numa mina','{0} 踩到地雷'],
+ev_oil:['{0} 기름에 미끄러짐','{0} slid on oil','{0} rutscht auf Öl','{0} tergelincir minyak','{0} derrapou no óleo','{0} 在油上打滑'],
+ev_rock:['{0} 바위에 부딪힘','{0} hit a rock','{0} trifft einen Felsen','{0} menabrak batu','{0} bateu numa pedra','{0} 撞到石頭'],
+ev_boost:['{0} 부스터','{0} boost','{0} Boost','{0} boost','{0} turbo','{0} 加速'],
+place:['{0}등','No. {0}','Platz {0}','Posisi {0}','{0}º lugar','第 {0} 名'],
+raceRecs:['경주 기록','Race records','Rennprotokoll','Catatan balapan','Registro de corridas','賽跑紀錄'],
+raceFair:['경주 내용과 순위는 경주 시작을 누르는 순간 무작위로 정해집니다. 검증 코드로 누구나 다시 계산해 볼 수 있습니다.','The order is set at random when Start race is pressed. Anyone can recalculate it with the check code.','Die Reihenfolge wird beim Drücken von Rennen starten zufällig festgelegt. Jeder kann sie mit dem Prüfcode nachrechnen.','Urutan ditentukan acak saat Mulai balapan ditekan. Siapa saja bisa menghitung ulang dengan kode cek.','A ordem é sorteada quando Iniciar corrida é pressionado. Qualquer um pode recalcular com o código.','按下開始賽跑時隨機決定名次。任何人都可以用驗證碼重新計算。'],
+raceErr:['참가자는 2명 이상 10명 이하, 당첨 인원은 참가자보다 적게 정해 주세요.','Choose 2 to 10 racers and fewer winners than racers.','Wähle 2 bis 10 Fahrer und weniger Gewinner als Fahrer.','Pilih 2 sampai 10 pembalap dan pemenang lebih sedikit dari pembalap.','Escolha de 2 a 10 corredores e menos vencedores que corredores.','請選 2 到 10 名參賽者,得獎人數要少於參賽者。'],
+raceHead:['탱크 경주 결과','Tank race result','Ergebnis des Panzerrennens','Hasil balapan tank','Resultado da corrida de tanques','坦克賽跑結果'],
+wheelNew:['새 돌림판','New wheel','Neues Glücksrad','Roda baru','Nova roleta','新轉盤'],
+wheelPeople:['참가자 (2명에서 30명)','Entrants (2 to 30)','Teilnehmer (2 bis 30)','Peserta (2 sampai 30)','Participantes (2 a 30)','參加者 (2 到 30 人)'],
+wheelGo:['돌림판 돌리기','Spin the wheel','Rad drehen','Putar roda','Girar a roleta','轉動轉盤'],
+wheelErr:['참가자는 2명 이상 30명 이하, 당첨 인원은 참가자보다 적게 정해 주세요.','Choose 2 to 30 entrants and fewer winners than entrants.','Wähle 2 bis 30 Teilnehmer und weniger Gewinner als Teilnehmer.','Pilih 2 sampai 30 peserta dan pemenang lebih sedikit dari peserta.','Escolha de 2 a 30 participantes e menos vencedores que participantes.','請選 2 到 30 名參加者,得獎人數要少於參加者。'],
+wheelIdle:['아직 돌림판이 없습니다','No wheel yet','Noch kein Glücksrad','Belum ada roda','Nenhuma roleta ainda','尚無轉盤'],
+wheelSpin:['{0}번째 돌리는 중','Spin {0}','Drehung {0}','Putaran {0}','Giro {0}','第 {0} 次轉動'],
+wheelRecs:['돌림판 기록','Wheel records','Glücksrad-Protokoll','Catatan roda','Registro da roleta','轉盤紀錄'],
+wheelHead:['돌림판 결과','Spin wheel result','Ergebnis des Glücksrads','Hasil roda putar','Resultado da roleta','轉盤結果'],
+W:['당첨','Win','Gewinn','Menang','Prêmio','中獎'],
+X:['꽝','Blank','Niete','Zonk','Nada','銘謝惠顧'],
+delQ:['이 기록을 지울까요? 모든 사람의 화면에서 사라집니다.','Delete this record? It disappears for everyone.','Diesen Eintrag löschen? Er verschwindet für alle.','Hapus catatan ini? Akan hilang untuk semua orang.','Excluir este registro? Ele some para todos.','要刪除這筆紀錄嗎?所有人都會看不到。']
+};
+let L='ko';
+const ix=()=>LANGS.indexOf(L);
+const t=(k,...a)=>{const r=T[k]?T[k][ix()]||T[k][0]:k;return r.replace(/\{(\d)\}/g,(_,i)=>a[i])};
+const $=id=>document.getElementById(id);
+const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- fair, checkable random: sfc32 seeded from a 128-bit code ---- */
+function rng(hex){let a=parseInt(hex.slice(0,8),16)>>>0,b=parseInt(hex.slice(8,16),16)>>>0,c=parseInt(hex.slice(16,24),16)>>>0,d=parseInt(hex.slice(24,32),16)>>>0;
+  const f=()=>{a>>>=0;b>>>=0;c>>>=0;d>>>=0;let x=(a+b)|0;a=b^b>>>9;b=c+(c<<3)|0;c=(c<<21|c>>>11);d=d+1|0;x=x+d|0;c=c+x|0;return(x>>>0)/4294967296};
+  for(let i=0;i<15;i++)f();return f}
+function pick(ents,n,code){const r=rng(code),a=ents.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
+function newCode(){const u=new Uint32Array(4);crypto.getRandomValues(u);return[...u].map(x=>x.toString(16).padStart(8,'0')).join('')}
+
+/* ---- time ---- */
+const fmt=(ms,tz)=>{try{return new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms)}catch(e){return''}};
+const whenTxt=ms=>{const k=fmt(ms,'Asia/Seoul'),s=fmt(ms-11*3600e3,'Asia/Seoul');return t('when',k,s.slice(11)||s)};
+
+/* ---- state ---- */
+let db=null,canW=false,roster=[],rosterVer=false,off=new Set(),draws=[],cur=null,raf=0,lastShown=-1,firstSnap=true,peersN=0,localAt={};
+try{off=new Set(JSON.parse(localStorage.getItem('lwd_off')||'[]'))}catch(e){}
+const saveOff=()=>{try{localStorage.setItem('lwd_off',JSON.stringify([...off]))}catch(e){}};
+const stepOf=n=>n<=5?4400:n<=10?3600:n<=20?2800:2200;
+const LEAD=6000;
+
+function atOf(d){return localAt[d.id]||d.at}
+function phase(d,now){const at=atOf(d),st=stepOf(d.win.length),end=at+st*d.win.length;
+  if(now<at)return{p:'cd',left:Math.ceil((at-now)/1000),k:0};
+  if(now>=end)return{p:'end',k:d.win.length};
+  const e=now-at,k=Math.floor(e/st),u=e-k*st;return{p:'run',k,u,st}}
+
+/* ---- stage ---- */
+{const r=()=>(Math.random()*640-320).toFixed(0)+'%';let h='';for(let i=0;i<22;i++)h+='<i class="c'+(i%5)+'" style="--x1:'+r()+';--y1:'+r()+';--x2:'+r()+';--y2:'+r()+';--x3:'+r()+';--y3:'+r()+';--x4:'+r()+';--y4:'+(Math.random()*120+250).toFixed(0)+'%;--d:'+(2+Math.random()*2).toFixed(2)+'s;--dl:-'+(Math.random()*3).toFixed(2)+'s"></i>';$('drum').innerHTML=h}
+function stage(){cancelAnimationFrame(raf);const d=cur;
+  const slot=$('slot'),nm=$('slotNm'),lab=$('slotLab'),wins=$('wins'),bb=$('bb'),drum=$('drum');
+  const ball=(k,txt)=>{bb.className='bb'+(k===-1?' roll':k<0?'':' c'+(Math.floor(k/10)%5));bb.textContent=txt};
+  const eb=$('eb');eb.hidden=true;
+  const fly=(k,f)=>{const M=$('mach').getBoundingClientRect(),D=drum.getBoundingClientRect(),C=$('chute').getBoundingClientRect(),B=bb.getBoundingClientRect();
+    const s0=D.width*.12,s1=B.width,p0=[D.left+D.width/2,D.top+D.height*.78],p1=[C.left+C.width/2,C.bottom+s0*.2],p2=[B.left+B.width/2,B.top+B.height/2];let x,y,sz;
+    if(f<.4){const g=(f/.4)**2;x=p0[0]+(p1[0]-p0[0])*g;y=p0[1]+(p1[1]-p0[1])*g;sz=s0}
+    else{const g=Math.min(1,(f-.4)/.6),e=1-(1-g)**2;x=p1[0]+(p2[0]-p1[0])*e;y=p1[1]+(p2[1]-p1[1])*e-Math.sin(Math.PI*g)*Math.max(40,M.height*.15);sz=s0+(s1-s0)*e}
+    eb.className='eb c'+(Math.floor(k/10)%5);eb.hidden=false;eb.style.width=eb.style.height=sz+'px';eb.style.transform='translate('+(x-M.left-sz/2)+'px,'+(y-M.top-sz/2)+'px) rotate('+(f*540)+'deg)'};
+  if(!d){$('stT').textContent=t('title');$('stWhen').textContent='';$('stInfo').textContent='';lab.textContent='';nm.textContent=t('idle');nm.className='nm roll';slot.classList.remove('hit');ball(-1,'?');bb.classList.remove('roll');drum.classList.remove('fast');wins.innerHTML='';$('prog').style.width='0';$('copy').hidden=$('replay').hidden=true;lastShown=-1;return}
+  $('stT').textContent=d.title||t('title');$('stWhen').textContent=whenTxt(d.ts);$('stInfo').textContent=t('ofN',d.ents.length,d.win.length);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tick=()=>{const now=Date.now(),ph=phase(d,now),n=d.win.length;let shown=ph.k,loop=true,flying=false;
+    drum.classList.toggle('fast',ph.p==='run');
+    if(ph.p==='cd'){lab.textContent=t('soon');ball(-1,String(ph.left));bb.classList.remove('roll');nm.textContent='';nm.className='nm';slot.classList.remove('hit');shown=0}
+    else if(ph.p==='run'){const hold=ph.u>=ph.st*.62;lab.textContent=hold?t('nth',ph.k+1):t('drawing',ph.k+1,n);
+      if(hold||reduce){if(!slot.classList.contains('hit')||nm.textContent!==d.win[ph.k]){slot.classList.add('hit');nm.className='nm';nm.textContent=d.win[ph.k];ball(ph.k,String(ph.k+1))}shown=ph.k+1}
+      else{slot.classList.remove('hit');const u=ph.u/ph.st;nm.className='nm roll';
+        if(u<.36){if(!bb.classList.contains('roll'))ball(-1,'?');nm.textContent='. . .'}
+        else{if(bb.classList.contains('roll')||bb.textContent)ball(-2,'');nm.textContent='';fly(ph.k,(u-.36)/.26);flying=true}}}
+    else{loop=false;slot.classList.add('hit');lab.textContent=t('done');ball(4,String(n));nm.className=d.win.length===1?'nm':'nm sm';nm.textContent=d.win.length===1?d.win[0]:t('ofN',d.ents.length,n)}
+    $('prog').style.width=(ph.p==='end'?100:ph.p==='run'?Math.min(100,(ph.k+ph.u/ph.st)/n*100):0)+'%';
+    if(shown!==lastShown){if(shown<lastShown||lastShown<0)wins.innerHTML='';for(let i=Math.max(0,wins.children.length);i<shown;i++){const li=document.createElement('li');li.innerHTML='<b class="c'+(Math.floor(i/10)%5)+'">'+(i+1)+'</b><span></span>';li.lastChild.textContent=d.win[i];wins.appendChild(li)}lastShown=shown}
+    if(!flying&&!eb.hidden)eb.hidden=true;
+    $('copy').hidden=$('replay').hidden=ph.p!=='end';
+    if(loop)raf=requestAnimationFrame(tick)};
+  lastShown=-1;wins.innerHTML='';tick()}
+function busyNow(){const now=Date.now();return draws.some(d=>phase(d,now).p!=='end')}
+
+/* ---- records ---- */
+function recs(){const box=$('recs');if(!draws.length){box.innerHTML='<p class="mut"></p>';box.firstChild.textContent=t(connS==='live'?'noRec':connS==='offline'?'offline':'loading');return}
+  const open=new Set([...box.querySelectorAll('details[open]')].map(x=>x.dataset.id));
+  box.innerHTML=draws.map(d=>'<div class="rec"><h3>'+esc(d.title||t('title'))+'</h3><div class="mut">'+esc(whenTxt(d.ts))+' · '+esc(t('ofN',d.ents.length,d.win.length))+'</div><p class="w">'+d.win.map((w,i)=>(i+1)+'. '+esc(w)).join('&nbsp;&nbsp; ')+'</p><details data-id="'+esc(d.id)+'"'+(open.has(d.id)?' open':'')+'><summary>'+esc(t('detail'))+'</summary><div class="mut">'+esc(t('entrants'))+' ('+d.ents.length+')</div><div class="ent">'+d.ents.map(esc).join(', ')+'</div><div class="mut">'+esc(t('code'))+': <code>'+esc(d.code)+'</code></div><div class="btns" style="margin-top:8px"><button data-a="v" data-id="'+esc(d.id)+'">'+esc(t('verify'))+'</button><button data-a="r" data-id="'+esc(d.id)+'">'+esc(t('replay'))+'</button>'+(canW?'<button data-a="x" data-id="'+esc(d.id)+'">'+esc(t('del'))+'</button>':'')+'</div><div class="v" role="status"></div></details></div>').join('')}
+$('recs').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const d=draws.find(x=>x.id===b.dataset.id);if(!d)return;
+  if(b.dataset.a==='v'){const w=pick(d.ents,d.win.length,d.code),ok=w.length===d.win.length&&w.every((x,i)=>x===d.win[i]);const v=b.closest('details').querySelector('.v');v.textContent=t(ok?'ok':'bad');v.className='v '+(ok?'ok':'bad')}
+  else if(b.dataset.a==='r'){replay(d)}
+  else if(b.dataset.a==='x'){ask(t('delQ'),async()=>{try{await db.doc('draws/'+d.id).delete()}catch(e){$('aMsg').textContent=t('saveFail')}})}};
+function replay(d){localAt[d.id]=Date.now()+3000;cur=d;stage();scrollTo({top:$('slot').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}
+$('replay').onclick=()=>cur&&replay(cur);
+$('copy').onclick=async()=>{const d=cur;if(!d)return;const txt='['+t('resHead')+'] '+(d.title||t('title'))+'\n'+whenTxt(d.ts)+'\n'+t('ofN',d.ents.length,d.win.length)+'\n'+d.win.map((w,i)=>(i+1)+'. '+w).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(t('copyFail'))}};
+let tt;function toast(s){$('toast').textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',2500)}
+
+/* ---- dialog ---- */
+let dlgFn=null;function ask(q,fn){$('dlgT').textContent=q;dlgFn=fn;$('dlg').hidden=false;$('dlgN').focus()}
+$('dlgN').onclick=()=>{$('dlg').hidden=true;dlgFn=null};
+$('dlgY').onclick=()=>{$('dlg').hidden=true;const f=dlgFn;dlgFn=null;f&&f()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').hidden)$('dlgN').click()});
+
+/* ---- admin ---- */
+const extraNames=()=>$('extra').value.split(/\n|,/).map(clean).filter(Boolean);
+function entrants(){const s=new Set(),out=[];for(const n of roster)if(!off.has(n)&&!s.has(n)){s.add(n);out.push(n)}for(const n of extraNames())if(!s.has(n)){s.add(n);out.push(n)}return out}
+function names(){$('names').innerHTML=roster.map((n,i)=>'<button data-i="'+i+'" aria-pressed="'+!off.has(n)+'">'+esc(n)+'</button>').join('');selN()}
+function selN(){$('selN').textContent=t('selN',entrants().length);const v=+$('cnt').value;$('qn').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===v)))}
+$('names').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const n=roster[+b.dataset.i];if(off.has(n))off.delete(n);else off.add(n);b.setAttribute('aria-pressed',String(!off.has(n)));saveOff();selN()};
+$('selAll').onclick=()=>{off.clear();saveOff();names()};
+$('selNone').onclick=()=>{off=new Set(roster);saveOff();names()};
+$('qn').onclick=e=>{const b=e.target.closest('button[data-n]');if(b){$('cnt').value=b.dataset.n;selN()}};
+const bump=k=>{const v=Math.max(1,Math.min(999,(Math.floor(+$('cnt').value)||0)+k));$('cnt').value=v;selN()};
+$('minus').onclick=()=>bump(-1);$('plus').onclick=()=>bump(1);
+$('cnt').oninput=selN;$('extra').oninput=selN;
+$('editR').onclick=()=>{$('rText').value=roster.join('\n');$('rEdit').hidden=false;$('rText').focus()};
+$('rCancel').onclick=()=>{$('rEdit').hidden=true};
+$('rSave').onclick=async()=>{const s=new Set(),list=[];for(const n of $('rText').value.split('\n').map(clean))if(n&&!s.has(n)){s.add(n);list.push(n)}
+  try{await db.doc('roster/main').set({names:list,ts:Date.now()});roster=list;names();$('rEdit').hidden=true;$('aMsg').textContent=''}catch(e){$('aMsg').textContent=t('saveFail')}};
+$('go').onclick=()=>{const m=$('aMsg');m.textContent='';if(!db){m.textContent=t('noDb');return}
+  if(busyNow()){m.textContent=t('busy');return}
+  const ents=entrants(),n=Math.floor(+$('cnt').value);if(!(n>=1&&n<=ents.length)){m.textContent=t('errCount');return}
+  ask(t('confirm',ents.length,n),async()=>{const code=newCode(),now=Date.now(),id='d'+now.toString(36)+code.slice(0,4);
+    const doc={title:clean($('rname').value),ents,win:pick(ents,n,code),code,ts:now,at:now+LEAD,v:1};
+    $('go').disabled=true;try{await db.doc('draws/'+id).set(doc);$('rname').value='';$('extra').value='';selN()}catch(e){m.textContent=t('saveFail')}finally{$('go').disabled=false}})};
+
+/* ---- ladder ---- */
+let lads=[],lcur=null,lraf=0,lOn=new Set(),lBuilt='',lFirst=true;const lAt={};
+try{lOn=new Set(JSON.parse(localStorage.getItem('lwd_lon')||'[]'))}catch(e){}
+const PC=['#f4b400','#3c9ee0','#e2483d','#5bb349','#b06ad9','#ff8a3d','#2ec4b6','#ef6a9a'];
+const lab=x=>x==='#W'?t('W'):x==='#X'?t('X'):x;
+const isW=x=>x==='#W';
+const lStep=n=>n<=6?3600:n<=12?2600:1800;
+function lgen(n,labs,code){const r=rng(code),R=Math.max(8,Math.min(14,n+6)),rung=[];
+  for(let y=0;y<R;y++){const row=new Array(Math.max(0,n-1)).fill(false);for(let c=0;c<n-1;c++){if(c>0&&row[c-1])continue;if(r()<.45)row[c]=true}rung.push(row)}
+  for(let c=0;c<n-1;c++)if(!rung.some(w=>w[c]))for(let k=0;k<R*3;k++){const y=Math.floor(r()*R);if(!(c>0&&rung[y][c-1])&&!(c<n-2&&rung[y][c+1])){rung[y][c]=true;break}}
+  const L2=labs.slice();for(let i=L2.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L2[i],L2[j]]=[L2[j],L2[i]]}
+  const paths=[],end=[];for(let s=0;s<n;s++){let c=s;const pts=[[c,-1]];for(let y=0;y<R;y++){pts.push([c,y]);if(c<n-1&&rung[y][c]){c++;pts.push([c,y])}else if(c>0&&rung[y][c-1]){c--;pts.push([c,y])}}pts.push([c,R]);paths.push(pts);end.push(c)}
+  return{R,rung,labs:L2,paths,end,res:end.map(e=>L2[e])}}
+const RH=40,xy=(R,[c,y])=>[c*100+50,y<0?0:y>=R?R*RH+40:20+(y+.5)*RH];
+function part(P,f){if(f>=1)return P;const seg=[];let tot=0;for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(d);tot+=d}
+  let want=f*tot,out=[P[0]];for(let i=1;i<P.length;i++){if(want>=seg[i-1]){out.push(P[i]);want-=seg[i-1]}else{const q=seg[i-1]?want/seg[i-1]:0;out.push([P[i-1][0]+(P[i][0]-P[i-1][0])*q,P[i-1][1]+(P[i][1]-P[i-1][1])*q]);break}}return out}
+const pstr=P=>P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function lphase(d,now){const at=lAt[d.id]||d.at,n=d.ents.length,st=lStep(n),end=at+st*n;
+  if(now<at)return{p:'cd',left:Math.ceil((at-now)/1000),k:0};if(now>=end)return{p:'end',k:n};const e=now-at,k=Math.floor(e/st);return{p:'run',k,f:Math.min(1,(e-k*st)/(st*.75))}}
+function lbuild(d){const g=d.g,n=d.ents.length,W=n*100,H=g.R*RH+40,box=$('lad');box.style.minWidth=(n*66)+'px';
+  let sv='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="height:'+Math.round(H*0.72)+'px" aria-hidden="true">';
+  for(let c=0;c<n;c++)sv+='<line x1="'+(c*100+50)+'" y1="0" x2="'+(c*100+50)+'" y2="'+H+'" stroke="#8a7458" stroke-width="4" vector-effect="non-scaling-stroke"/>';
+  g.rung.forEach((row,y)=>row.forEach((on,c)=>{if(on){const Y=20+(y+.5)*RH;sv+='<line x1="'+(c*100+50)+'" y1="'+Y+'" x2="'+(c*100+150)+'" y2="'+Y+'" stroke="#8a7458" stroke-width="4" vector-effect="non-scaling-stroke"/>'}}));
+  for(let s=0;s<n;s++)sv+='<polyline id="lp'+s+'" fill="none" stroke="'+PC[s%PC.length]+'" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points=""/>';
+  sv+='</svg>';const cols='grid-template-columns:repeat('+n+',minmax(0,1fr))';
+  box.innerHTML='<div class="lrow ltop" style="'+cols+'">'+d.ents.map((e,i)=>'<div id="lt'+i+'"><span class="dt" style="background:'+PC[i%PC.length]+'"></span><span>'+esc(e)+'</span></div>').join('')+'</div>'+sv+
+    '<div class="lrow lbot" style="'+cols+'">'+g.labs.map((x,i)=>'<div id="lb'+i+'" class="'+(isW(x)?'':'')+'"><span>'+esc(lab(x))+'</span><small></small></div>').join('')+'</div>'}
+function lstage(){cancelAnimationFrame(lraf);const d=lcur;
+  if(!d){$('lT').textContent=t('tabLadder');$('lWhen').textContent='';$('lInfo').textContent='';$('lLab').textContent='';$('lNm').textContent=t('ladIdle');$('lad').innerHTML='';$('lres').innerHTML='';$('lcopy').hidden=$('lreplay').hidden=true;lBuilt='';return}
+  $('lT').textContent=d.title||t('tabLadder');$('lWhen').textContent=whenTxt(d.ts);$('lInfo').textContent=t('ladInfo',d.ents.length);
+  const key=d.id+L;if(lBuilt!==key){lbuild(d);lBuilt=key}
+  const n=d.ents.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let shown=-1;
+  const tick=()=>{const ph=lphase(d,Date.now());let done=ph.p==='end'?n:ph.p==='run'?ph.k+(ph.f>=1||reduce?1:0):0;
+    for(let s=0;s<n;s++){const el=$('lp'+s);if(!el)continue;const P=d.g.paths[s].map(p=>xy(d.g.R,p));
+      const f=s<ph.k||ph.p==='end'?1:ph.p==='run'&&s===ph.k?(reduce?1:ph.f):0;el.setAttribute('points',f?pstr(part(P,f)):'');el.setAttribute('stroke-width',s===ph.k&&ph.p==='run'?'9':'6');$('lt'+s).classList.toggle('on',ph.p==='run'&&s===ph.k)}
+    if(ph.p==='cd'){$('lLab').textContent=t('soon');$('lNm').textContent=String(ph.left)}
+    else if(ph.p==='run'){$('lLab').textContent=t('ladGoing',ph.k+1,n);$('lNm').textContent=d.ents[ph.k]+(ph.f>=1||reduce?'  >  '+lab(d.g.res[ph.k]):'')}
+    else{$('lLab').textContent=t('done');$('lNm').textContent=t('ladInfo',n)}
+    if(done!==shown){const ol=$('lres');ol.innerHTML='';for(let i=0;i<n;i++){const b=$('lb'+d.g.end[i]);if(b){b.querySelector('small').textContent=i<done?d.ents[i]:'';b.classList.toggle('w',i<done&&isW(d.g.res[i]))}}
+      for(let i=0;i<done;i++){const li=document.createElement('li');li.className=isW(d.g.res[i])?'w':'';li.innerHTML='<span class="dt" style="background:'+PC[i%PC.length]+'"></span><span></span>';li.lastChild.textContent=d.ents[i]+'  >  '+lab(d.g.res[i]);ol.appendChild(li)}shown=done}
+    $('lcopy').hidden=$('lreplay').hidden=ph.p!=='end';if(ph.p!=='end')lraf=requestAnimationFrame(tick)};
+  tick()}
+function lrecs(){const box=$('lrecs');if(!lads.length){box.innerHTML='<p class="mut"></p>';box.firstChild.textContent=t(connS==='live'?'noRec':connS==='offline'?'offline':'loading');return}
+  const open=new Set([...box.querySelectorAll('details[open]')].map(x=>x.dataset.id));
+  box.innerHTML=lads.map(d=>'<div class="rec"><h3>'+esc(d.title||t('tabLadder'))+'</h3><div class="mut">'+esc(whenTxt(d.ts))+' · '+esc(t('ladInfo',d.ents.length))+'</div><p class="w">'+d.ents.map((e,i)=>(isW(d.g.res[i])?'<b>':'')+esc(e)+': '+esc(lab(d.g.res[i]))+(isW(d.g.res[i])?'</b>':'')).join(',&nbsp; ')+'</p><details data-id="'+esc(d.id)+'"'+(open.has(d.id)?' open':'')+'><summary>'+esc(t('detail'))+'</summary><div class="mut">'+esc(t('code'))+': <code>'+esc(d.code)+'</code></div><div class="btns" style="margin-top:8px"><button data-a="v" data-id="'+esc(d.id)+'">'+esc(t('verify'))+'</button><button data-a="r" data-id="'+esc(d.id)+'">'+esc(t('replay'))+'</button>'+(canW?'<button data-a="x" data-id="'+esc(d.id)+'">'+esc(t('del'))+'</button>':'')+'</div><div class="v" role="status"></div></details></div>').join('')}
+$('lrecs').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const d=lads.find(x=>x.id===b.dataset.id);if(!d)return;
+  if(b.dataset.a==='v'){const g=lgen(d.ents.length,d.labs,d.code),ok=d.res.length===g.res.length&&g.res.every((x,i)=>x===d.res[i]);const v=b.closest('details').querySelector('.v');v.textContent=t(ok?'ok':'bad');v.className='v '+(ok?'ok':'bad')}
+  else if(b.dataset.a==='r')lreplay(d);
+  else if(b.dataset.a==='x')ask(t('delQ'),async()=>{try{await db.doc('ladders/'+d.id).delete()}catch(e){$('lMsg').textContent=t('saveFail')}})};
+function lreplay(d){lAt[d.id]=Date.now()+3000;lcur=d;lstage();scrollTo({top:$('lSlot').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}
+$('lreplay').onclick=()=>lcur&&lreplay(lcur);
+$('lcopy').onclick=async()=>{const d=lcur;if(!d)return;const txt='['+t('ladHead')+'] '+(d.title||t('tabLadder'))+'\n'+whenTxt(d.ts)+'\n'+d.ents.map((e,i)=>e+': '+lab(d.g.res[i])).join('\n');
+  try{await navigator.clipboard.writeText(txt);lt(t('copied'))}catch(e){lt(t('copyFail'))}};
+let ltt;function lt(s){$('ltoast').textContent=s;clearTimeout(ltt);ltt=setTimeout(()=>$('ltoast').textContent='',2500)}
+const lExtra=()=>$('lextra').value.split(/\n|,/).map(clean).filter(Boolean);
+function lEnts(){const s=new Set(),o=[];for(const n of roster)if(lOn.has(n)&&!s.has(n)){s.add(n);o.push(n)}for(const n of lExtra())if(!s.has(n)){s.add(n);o.push(n)}return o}
+function lnames(){$('lnames').innerHTML=roster.map((n,i)=>'<button data-i="'+i+'" aria-pressed="'+lOn.has(n)+'">'+esc(n)+'</button>').join('');lsel()}
+function lsel(){$('lSelN').textContent=t('selN',lEnts().length)}
+const saveLOn=()=>{try{localStorage.setItem('lwd_lon',JSON.stringify([...lOn]))}catch(e){}};
+$('lnames').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const n=roster[+b.dataset.i];if(lOn.has(n))lOn.delete(n);else lOn.add(n);b.setAttribute('aria-pressed',String(lOn.has(n)));saveLOn();lsel()};
+$('lNone').onclick=()=>{lOn.clear();saveLOn();lnames()};
+$('lextra').oninput=lsel;
+const lbump=k=>{$('lwin').value=Math.max(0,Math.min(20,(Math.floor(+$('lwin').value)||0)+k))};
+$('lminus').onclick=()=>lbump(-1);$('lplus').onclick=()=>lbump(1);
+$('lgo').onclick=()=>{const m=$('lMsg');m.textContent='';if(!db){m.textContent=t('noDb');return}
+  const now0=Date.now();if(lads.some(d=>lphase(d,now0).p!=='end')){m.textContent=t('busy');return}
+  const ents=lEnts(),n=ents.length;if(n<2||n>20){m.textContent=t('ladErr');return}
+  let labs=$('llabs').value.split('\n').map(clean).filter(Boolean);
+  if(labs.length>n){m.textContent=t('ladErrRes');return}
+  if(!labs.length){const k=Math.max(0,Math.min(n,Math.floor(+$('lwin').value)||0));labs=Array.from({length:n},(_,i)=>i<k?'#W':'#X')}else while(labs.length<n)labs.push('#X');
+  ask(t('ladConfirm',n),async()=>{const code=newCode(),now=Date.now(),id='l'+now.toString(36)+code.slice(0,4),g=lgen(n,labs,code);
+    const doc={title:clean($('lname').value),ents,labs,res:g.res,code,ts:now,at:now+LEAD,v:1};
+    $('lgo').disabled=true;try{await db.doc('ladders/'+id).set(doc);$('lname').value=''}catch(e){m.textContent=t('saveFail')}finally{$('lgo').disabled=false}})};
+
+/* ---- shared pickers ---- */
+function picker(pre,key){let on=new Set();try{on=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch(e){}
+  const sv=()=>{try{localStorage.setItem(key,JSON.stringify([...on]))}catch(e){}};
+  const ex=()=>$(pre+'extra').value.split(/\n|,/).map(clean).filter(Boolean);
+  const ents=()=>{const s=new Set(),o=[];for(const n of roster)if(on.has(n)&&!s.has(n)){s.add(n);o.push(n)}for(const n of ex())if(!s.has(n)){s.add(n);o.push(n)}return o};
+  const cnt=()=>{$(pre+'SelN').textContent=t('selN',ents().length)};
+  const draw=()=>{$(pre+'names').innerHTML=roster.map((n,i)=>'<button data-i="'+i+'" aria-pressed="'+on.has(n)+'">'+esc(n)+'</button>').join('');cnt()};
+  $(pre+'names').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const n=roster[+b.dataset.i];if(on.has(n))on.delete(n);else on.add(n);b.setAttribute('aria-pressed',String(on.has(n)));sv();cnt()};
+  $(pre+'None').onclick=()=>{on.clear();sv();draw()};$(pre+'extra').oninput=cnt;
+  const bump=k=>{$(pre+'win').value=Math.max(1,Math.min(29,(Math.floor(+$(pre+'win').value)||0)+k))};
+  $(pre+'minus').onclick=()=>bump(-1);$(pre+'plus').onclick=()=>bump(1);
+  return{ents,draw,cnt,clear:()=>{$(pre+'extra').value='';$(pre+'name').value=''}}}
+const rP=picker('r','lwd_ron'),wP=picker('w','lwd_won');
+const rev=c=>c.split('').reverse().join('');
+function genRecs(boxId,list,line,verify,coll,replayFn,msgId,titleKey,infoFn){const box=$(boxId);
+  if(!list.length){box.innerHTML='<p class="mut"></p>';box.firstChild.textContent=t(connS==='live'?'noRec':connS==='offline'?'offline':'loading');return}
+  const open=new Set([...box.querySelectorAll('details[open]')].map(x=>x.dataset.id));
+  box.innerHTML=list.map(d=>'<div class="rec"><h3>'+esc(d.title||t(titleKey))+'</h3><div class="mut">'+esc(whenTxt(d.go||d.ts))+' · '+esc(infoFn(d))+'</div><p class="w">'+line(d)+'</p><details data-id="'+esc(d.id)+'"'+(open.has(d.id)?' open':'')+'><summary>'+esc(t('detail'))+'</summary><div class="mut">'+esc(t('entrants'))+' ('+d.ents.length+')</div><div class="ent">'+d.ents.map(esc).join(', ')+'</div><div class="mut">'+esc(t('code'))+': <code>'+esc(d.code)+'</code></div><div class="btns" style="margin-top:8px"><button data-a="v" data-id="'+esc(d.id)+'">'+esc(t('verify'))+'</button><button data-a="r" data-id="'+esc(d.id)+'">'+esc(t('replay'))+'</button>'+(canW?'<button data-a="x" data-id="'+esc(d.id)+'">'+esc(t('del'))+'</button>':'')+'</div><div class="v" role="status"></div></details></div>').join('');
+  box.onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const d=list.find(x=>x.id===b.dataset.id);if(!d)return;
+    if(b.dataset.a==='v'){const ok=verify(d);const v=b.closest('details').querySelector('.v');v.textContent=t(ok?'ok':'bad');v.className='v '+(ok?'ok':'bad')}
+    else if(b.dataset.a==='r')replayFn(d);
+    else ask(t('delQ'),async()=>{try{await db.doc(coll+'/'+d.id).delete()}catch(e){$(msgId).textContent=t('saveFail')}})}}
+async function copyTxt(txt,el){try{await navigator.clipboard.writeText(txt);el.textContent=t('copied')}catch(e){el.textContent=t('copyFail')}setTimeout(()=>el.textContent='',2500)}
+
+/* ---- tank race ---- */
+const TC=['#f4b400','#3c9ee0','#e2483d','#5bb349','#b06ad9','#ff8a3d','#2ec4b6','#ef6a9a','#9a9a9a','#d8c49a'];
+const tankSvg=i=>'<svg viewBox="0 0 64 38" aria-hidden="true"><rect x="40" y="11" width="23" height="4" rx="1.5" fill="#3b3428"/><rect x="2" y="27" width="56" height="10" rx="5" fill="#2a2118"/>'+[9,19,29,39,49].map(x=>'<circle cx="'+x+'" cy="32" r="3.2" fill="#6b5a44"/>').join('')+'<path d="M4 27 L9 18 L55 18 L60 27 Z" fill="'+TC[i]+'" stroke="#2a2118" stroke-width="1.5"/><rect x="18" y="7" width="24" height="12" rx="4" fill="'+TC[i]+'" stroke="#2a2118" stroke-width="1.5"/><text x="30" y="16.5" text-anchor="middle" font-size="9" font-weight="800" fill="#2a2118" font-family="sans-serif">'+(i+1)+'</text></svg>';
+let races=[],rcur=null,rraf=0,rFirst=true,rSel=null,rBuilt='';const rAt={},rPrevSt={};
+/* race simulation: plain arithmetic only, so every browser gets the same result */
+const LAPS=3,LAPU=1000,DT=0.05;
+function rsim(ents,code){const r=rng(rev(code)),n=ents.length,base=118;
+  const hz=[];const kinds=['mine','oil','rock'];for(let k=0;k<5;k++)hz.push({pos:140+k*165+r()*50,kind:kinds[Math.floor(r()*3)]});
+  const bz=[{pos:40+r()*40},{pos:470+r()*40}];
+  const T=ents.map((e,i)=>({s:0,v:0,tgt:base,next:0,slow:0,sf:1,boost:0,spin:0,boom:-9,fin:null}));
+  const S=ents.map(()=>[]),F=ents.map(()=>[]),ev=[];let t=0,step=0,doneAt=null;
+  while(step<3000){const DR=T.map((q,i)=>T.some((o,j)=>j!==i&&o.s-q.s>2&&o.s-q.s<20));let LD=-1e9;for(const o of T)if(o.fin===null&&o.s>LD)LD=o.s;for(let i=0;i<n;i++){const q=T[i];
+      if(t>=q.next){q.tgt=base*(0.92+0.16*r());q.next=t+1.1+r()*0.9}
+      const draft=DR[i];
+      const gap=Math.max(0,LD-q.s),rb=LD<(LAPS-1)*LAPU+300?1+Math.min(0.16,gap*0.003):1+Math.min(0.05,gap*0.001);let eff=q.tgt*rb*(t<q.slow?q.sf:1)*(t<q.boost?1.5:1)*(draft?1.05:1);if(q.fin!==null)eff=base*0.35;
+      q.v+=(eff-q.v)*Math.min(1,DT*(t<2?1.6:2.6));const ps=q.s;q.s+=q.v*DT;
+      if(q.fin===null){for(let lap=0;lap<LAPS;lap++){for(const h of hz){const x=h.pos+lap*LAPU;if(ps<x&&q.s>=x&&r()<0.34){
+            if(h.kind==='mine'){q.slow=t+1.15;q.sf=0.12;q.boom=t}else if(h.kind==='oil'){q.slow=t+1.3;q.sf=0.45;q.spin=t+1.0}else{q.slow=t+0.75;q.sf=0.3}ev.push([t,i,h.kind])}}
+          for(const b of bz){const x=b.pos+lap*LAPU;if(ps<x&&q.s>=x&&r()<0.6){q.boost=t+1.1;ev.push([t,i,'boost'])}}}
+        if(q.s>=LAPS*LAPU){q.fin=t-(q.s-LAPS*LAPU)/Math.max(1,q.v);ev.push([t,i,'fin'])}}
+      S[i].push(q.s);F[i].push((t<q.spin?1:0)|(t-q.boom<0.6?2:0)|(t<q.boost?4:0))}
+    t+=DT;step++;if(doneAt===null&&T.every(q=>q.fin!==null))doneAt=t;if(doneAt!==null&&t>doneAt+2)break}
+  const order=ents.map((e,i)=>i).sort((a,b)=>(T[a].fin??1e9)-(T[b].fin??1e9)||a-b).map(i=>ents[i]);
+  const f1=Math.min(...T.map(q=>q.fin??1e9)),SA=f1-1.6,SB=f1+0.9,SK=0.3,endR=(doneAt??t)+1.5;
+  return{S,F,ev,hz,bz,order,fin:T.map(q=>q.fin),SA,SB,SK,endR,end:(endR+(SB-SA)*(1/SK-1))*1000,steps:step}}
+const rtime=(sim,w)=>w<sim.SA?w:w<sim.SA+(sim.SB-sim.SA)/sim.SK?sim.SA+(w-sim.SA)*sim.SK:sim.SB+(w-sim.SA-(sim.SB-sim.SA)/sim.SK);
+function rphase(d,now){if(d.st!=='run')return{p:'lobby'};const at=rAt[d.id]||d.at;if(now<at)return{p:'cd',left:(at-now)/1000};const e=now-at;if(e>=d.sim.end)return{p:'end',e:d.sim.end-1};return{p:'run',e}}
+/* circuit */
+const CP=[[.1,.3],[.24,.1],[.45,.16],[.6,.08],[.86,.1],[.93,.33],[.78,.48],[.9,.7],[.82,.92],[.58,.86],[.46,.62],[.3,.86],[.1,.85],[.05,.58]];
+let TR=null;
+function track(W,H){const pts=[],m=CP.length;for(let i=0;i<m;i++){const p0=CP[(i-1+m)%m],p1=CP[i],p2=CP[(i+1)%m],p3=CP[(i+2)%m];
+    for(let k=0;k<30;k++){const u=k/30,u2=u*u,u3=u2*u;const f=(a,b,c,d)=>0.5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3);pts.push([f(p0[0],p1[0],p2[0],p3[0])*W,f(p0[1],p1[1],p2[1],p3[1])*H])}}
+  const cum=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+  return{pts,cum,len:cum[cum.length-1],W,H,w:Math.min(W,H)*0.085}}
+function trAt(u){const T=TR,L=T.len,x=((u%1)+1)%1*L;let lo=0,hi=T.cum.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(T.cum[mid]<=x)lo=mid;else hi=mid}
+  const a=T.pts[lo%T.pts.length],b=T.pts[(lo+1)%T.pts.length],f=(x-T.cum[lo])/((T.cum[lo+1]-T.cum[lo])||1);return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,ang:Math.atan2(b[1]-a[1],b[0]-a[0])}}
+let rcv=null,rctx=null,rbg=null;
+function rsize(){const c=$('rc');if(!c)return;const w=c.clientWidth,h=Math.round(w*0.62),dpr=Math.min(2,devicePixelRatio||1);c.style.height=h+'px';c.width=w*dpr;c.height=h*dpr;rctx=c.getContext('2d');rctx.setTransform(dpr,0,0,dpr,0,0);TR=track(w,h);rbg=null}
+function drawBg(d){const W=TR.W,H=TR.H;const off=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1)*2.2;off.width=W*dpr;off.height=H*dpr;const g=off.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle='#4f5a2e';g.fillRect(0,0,W,H);g.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<60;i++){const x=(i*137.5)%W,y=(i*89.3)%H;g.beginPath();g.arc(x,y,6+(i%5)*3,0,7);g.fill()}
+  const path=()=>{g.beginPath();TR.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};
+  g.lineJoin='round';path();g.strokeStyle='#efe5cf';g.lineWidth=TR.w+10;g.stroke();path();g.setLineDash([10,10]);g.strokeStyle='#d0352b';g.lineWidth=TR.w+10;g.stroke();g.setLineDash([]);
+  path();g.strokeStyle='#3a332b';g.lineWidth=TR.w;g.stroke();path();g.setLineDash([8,14]);g.strokeStyle='rgba(239,229,207,.35)';g.lineWidth=1.5;g.stroke();g.setLineDash([]);
+  const s0=trAt(0),nx=-Math.sin(s0.ang),ny=Math.cos(s0.ang);for(let k=-4;k<4;k++)for(let r2=0;r2<2;r2++){g.fillStyle=(k+r2)%2?'#fff':'#111';const cx=s0.x+nx*(k+.5)*TR.w/8+Math.cos(s0.ang)*(r2-.5)*5,cy=s0.y+ny*(k+.5)*TR.w/8+Math.sin(s0.ang)*(r2-.5)*5;g.fillRect(cx-2.6,cy-2.6,5.2,5.2)}
+  for(const b of d.sim.bz){const p=trAt(b.pos/LAPU);g.save();g.translate(p.x,p.y);g.rotate(p.ang);g.strokeStyle='#f4b400';g.lineWidth=3;for(let k=-1;k<=1;k++){g.beginPath();g.moveTo(k*7-4,-TR.w*.32);g.lineTo(k*7+3,0);g.lineTo(k*7-4,TR.w*.32);g.stroke()}g.restore()}
+  for(const h of d.sim.hz){const p=trAt(h.pos/LAPU);g.save();g.translate(p.x,p.y);g.rotate(p.ang);
+    if(h.kind==='mine'){for(const o of[-.25,.25]){g.fillStyle='#222';g.beginPath();g.arc(0,o*TR.w,5,0,7);g.fill();g.fillStyle='#e2483d';g.beginPath();g.arc(0,o*TR.w,2,0,7);g.fill()}}
+    else if(h.kind==='oil'){g.fillStyle='rgba(10,10,10,.85)';g.beginPath();g.ellipse(0,0,TR.w*.32,TR.w*.22,0.4,0,7);g.fill();g.fillStyle='rgba(120,120,160,.35)';g.beginPath();g.ellipse(-3,-3,TR.w*.12,TR.w*.07,0.4,0,7);g.fill()}
+    else{g.fillStyle='#8a7458';for(const o of[[-3,-.2],[4,.15],[0,.3]]){g.beginPath();g.arc(o[0],o[1]*TR.w,5,0,7);g.fill()}}
+    g.restore()}
+  return off}
+function tankTop(g,x,y,a,col,num,f,tm){g.save();g.translate(x,y);g.rotate(a+(f&1?tm*0.018:0));const s=Math.max(.9,Math.min(1.8,TR.w/22));g.scale(s,s);
+  if(f&4){g.fillStyle='rgba(255,170,40,.9)';g.beginPath();g.moveTo(-11,-4);g.lineTo(-24-Math.random()*6,0);g.lineTo(-11,4);g.fill()}
+  g.fillStyle='#1d1812';g.fillRect(-11,-8,22,4);g.fillRect(-11,4,22,4);g.fillStyle=col;g.strokeStyle='#1d1812';g.lineWidth=1.2;g.fillRect(-10,-5,20,10);g.strokeRect(-10,-5,20,10);
+  g.beginPath();g.arc(0,0,4.6,0,7);g.fill();g.stroke();g.fillStyle='#1d1812';g.fillRect(3,-1.2,11,2.4);
+  g.rotate(-(a+(f&1?tm*0.018:0)));g.fillStyle='#fff';g.font='800 8px sans-serif';g.textAlign='center';g.fillText(num,0,-9);
+  if(f&2){g.fillStyle='rgba(255,120,30,.75)';g.beginPath();g.arc(0,0,16,0,7);g.fill();g.fillStyle='rgba(255,230,120,.9)';g.beginPath();g.arc(0,0,8,0,7);g.fill()}
+  g.restore()}
+function rlanes(d){const box=$('lanes');box.innerHTML=d.ents.map((e,i)=>{const tk=d.tank[e];return'<div class="lane"><div class="who" id="rw'+i+'">'+(canW&&d.st!=='run'?'<button data-n="'+i+'" aria-pressed="'+(rSel===e)+'"></button>':'<span></span>')+'</div><div class="trk" id="rt'+i+'">'+(tk!=null?'<div class="tk" id="rk'+i+'">'+tankSvg(tk)+'</div>':'<span class="none"></span>')+'<span class="pl" id="rp'+i+'"></span></div></div>'}).join('');
+  d.ents.forEach((e,i)=>{const w=$('rw'+i).firstChild;w.textContent=e;const nn=$('rt'+i).querySelector('.none');if(nn)nn.textContent=t('noTank')})}
+function rgarage(d){const used={};for(const e in d.tank)used[d.tank[e]]=e;
+  $('garage').innerHTML=TC.map((c,i)=>'<button data-k="'+i+'" class="'+(used[i]!=null?'taken':'')+'" aria-pressed="'+(rSel!=null&&d.tank[rSel]===i)+'"'+(canW?'':' disabled')+'>'+tankSvg(i)+'<span></span></button>').join('');
+  [...$('garage').children].forEach((b,i)=>b.lastChild.textContent=used[i]!=null?used[i]:t('tankN',i+1))}
+function rstage(){cancelAnimationFrame(rraf);const d=rcur;$('rLobby').hidden=true;$('rRun').hidden=true;$('lanes').hidden=false;
+  if(!d){$('rT').textContent=t('tabRace');$('rWhen').textContent='';$('rInfo').textContent='';$('rLab').textContent='';$('rNm').textContent=t('raceIdle');$('lanes').innerHTML='';$('rcopy').hidden=$('rreplay').hidden=true;rBuilt='';return}
+  $('rT').textContent=d.title||t('tabRace');$('rWhen').textContent=whenTxt(d.go||d.ts);$('rInfo').textContent=t('ofN',d.ents.length,d.nw)+' · '+t('lapsN',LAPS);
+  if(d.st!=='run'){const key=d.id+L+JSON.stringify(d.tank)+rSel;if(rBuilt!==key){rlanes(d);rBuilt=key}$('rLobby').hidden=false;$('rHow').textContent=t(canW?'raceHowA':'raceHowV');$('rgo').hidden=$('rclose').hidden=!canW;rgarage(d);$('rLab').textContent=t('raceLobby');$('rNm').textContent=t('ofN',d.ents.length,d.nw);$('rcopy').hidden=$('rreplay').hidden=true;return}
+  $('lanes').hidden=true;$('rRun').hidden=false;rBuilt='';rsize();rbg=null;
+  const n=d.ents.length,sim=d.sim,lights=[...$('rlights').children];let lastEv='',evUntil=0,brd='',cam=null;const heard=new Set();
+  const tick=()=>{const now=Date.now(),ph=rphase(d,now);if(!TR||!rctx)rsize();if(!rbg)rbg=drawBg(d);
+    const g=rctx,W=TR.W,H=TR.H;
+    const e=ph.p==='cd'?0:ph.e,rt=ph.p==='cd'?0:rtime(sim,e/1000),fs=Math.min(sim.steps-1,rt/DT),i0=Math.floor(fs),fr=fs-i0;
+    const pos=d.ents.map((_,i)=>{if(ph.p==='cd')return 0;const A=sim.S[i],a=A[Math.min(i0,A.length-1)],b=A[Math.min(i0+1,A.length-1)];return a+(b-a)*fr});
+    const disp=i=>pos[i]-Math.floor(i/2)*14*Math.max(0,1-Math.max(0,pos[i])/260);
+    const lane=i=>((i%2)-.5)*TR.w*0.44;
+    const ord=d.ents.map((_,i)=>i).sort((a,b)=>{const fa=sim.fin[a],fb=sim.fin[b];const da=fa!==null&&fa<=rt,db2=fb!==null&&fb<=rt;if(da&&db2)return fa-fb;if(da)return-1;if(db2)return 1;return pos[b]-pos[a]||a-b});
+    const P=d.ents.map((_,i)=>{const p=trAt(disp(i)/LAPU),nx=-Math.sin(p.ang),ny=Math.cos(p.ang),l=lane(i);return{x:p.x+nx*l,y:p.y+ny*l,ang:p.ang}});
+    /* camera: follow the lead pack */
+    let want;if(ph.p==='end'&&rt>sim.endR-0.6)want={x:W/2,y:H/2,z:1};else{const lead=pos[ord[0]],grp=ord.filter(i=>lead-pos[i]<170||(sim.fin[i]!==null&&sim.fin[i]<=rt&&rt-sim.fin[i]<1.2));const use=grp.length?grp:ord.slice(0,1);
+      let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const i of use){x0=Math.min(x0,P[i].x);y0=Math.min(y0,P[i].y);x1=Math.max(x1,P[i].x);y1=Math.max(y1,P[i].y)}
+      const m=TR.w*2.2,z=Math.max(1,Math.min(ph.p==='cd'?2.6:2.4,Math.min(W/(x1-x0+m*2),H/(y1-y0+m*2))));want={x:(x0+x1)/2,y:(y0+y1)/2,z}}
+    if(!cam)cam={...want};else{const k=0.08;cam.z+=(want.z-cam.z)*k;cam.x+=(want.x-cam.x)*k*1.5;cam.y+=(want.y-cam.y)*k*1.5}
+    const hw=W/2/cam.z,hh=H/2/cam.z;cam.x=Math.max(hw,Math.min(W-hw,cam.x));cam.y=Math.max(hh,Math.min(H-hh,cam.y));
+    let sx=0,sy=0;const booms=sim.ev.filter(v=>v[2]==='mine'&&v[0]<=rt&&rt-v[0]<0.8);if(booms.length){const q=(0.8-(rt-booms[booms.length-1][0]))*7;sx=(Math.random()-.5)*q;sy=(Math.random()-.5)*q}
+    g.save();g.fillStyle='#4f5a2e';g.fillRect(0,0,W,H);g.translate(W/2+sx,H/2+sy);g.scale(cam.z,cam.z);g.translate(-cam.x,-cam.y);g.drawImage(rbg,0,0,W,H);
+    for(const v of booms){const p=P[v[1]],k=(rt-v[0])/0.8;g.globalAlpha=1-k;g.fillStyle='#ffb02e';g.beginPath();g.arc(p.x,p.y,10+46*k,0,7);g.fill();g.fillStyle='#fff3c4';g.beginPath();g.arc(p.x,p.y,6+20*k,0,7);g.fill();g.strokeStyle='#2a2118';g.lineWidth=3/cam.z;g.beginPath();g.arc(p.x,p.y,14+60*k,0,7);g.stroke();g.globalAlpha=1}
+    ord.slice().reverse().forEach(i=>{const f=ph.p==='cd'?0:sim.F[i][Math.min(i0,sim.F[i].length-1)];tankTop(g,P[i].x,P[i].y,P[i].ang,TC[d.tank[d.ents[i]]??i],String((d.tank[d.ents[i]]??i)+1),f,rt*1000)});
+    if(cam.z>1.25){g.font='800 '+(12/cam.z*1.6).toFixed(1)+'px "Noto Sans KR",sans-serif';g.textAlign='center';d.ents.forEach((nm,i)=>{const y=P[i].y-TR.w*0.95;g.lineWidth=3/cam.z*1.4;g.strokeStyle='rgba(18,14,9,.85)';g.strokeText(nm,P[i].x,y);g.fillStyle='#fff';g.fillText(nm,P[i].x,y)})}
+    g.restore();
+    const big=(txt,col)=>{g.save();g.font='400 '+Math.round(W*0.08)+'px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='#120e09';g.strokeText(txt,W/2,H*0.2);g.fillStyle=col;g.fillText(txt,W/2,H*0.2);g.restore()};
+    const lap=ph.p==='cd'?1:Math.min(LAPS,Math.max(1,Math.floor(pos[ord[0]]/LAPU)+1));
+    if(ph.p==='run'&&rt<1.2)big('GO','#5bb349');
+    else if(ph.p!=='cd'&&rt>=sim.SA&&rt<sim.SB)big(t('photo'),'#f4b400');
+    else if(ph.p==='run'&&lap===LAPS&&pos[ord[0]]-(LAPS-1)*LAPU<160)big(t('finalLap'),'#ef6a5c');
+    lights.forEach((el,k)=>{const lit=ph.p==='cd'&&(LEAD/1000-ph.left)>=k+0.6;el.classList.toggle('on',lit)});
+    $('rlights').hidden=!(ph.p==='cd'||rt<1.5);
+    /* sound */
+    if(snd){if(ph.p==='cd'){const k=Math.floor(LEAD/1000-ph.left-0.6);if(k>=0&&k<5&&!heard.has('l'+k)){heard.add('l'+k);beep(440,0.18)}}
+      else if(!heard.has('go')&&rt<1){heard.add('go');beep(880,0.4)}
+      for(const v of sim.ev){const key='e'+v[0]+v[1];if(v[0]<=rt&&rt-v[0]<0.3&&!heard.has(key)){heard.add(key);if(v[2]==='mine')boom();else if(v[2]==='boost')beep(660,0.08,'sawtooth');else if(v[2]==='fin'&&sim.order[0]===d.ents[v[1]])fanfare()}}}
+    if(ph.p==='cd'){$('rLab').textContent=t('soon');$('rNm').textContent=String(Math.ceil(ph.left))}
+    else if(ph.p==='run'){for(const v of sim.ev){if(v[0]<=rt&&v[0]>rt-1.6&&v[2]!=='fin'){lastEv=t('ev_'+v[2],d.ents[v[1]]);evUntil=now+1600}}
+      $('rLab').textContent=rt<1.5?'GO':t('lapOf',lap,LAPS);$('rNm').textContent=now<evUntil?lastEv:t('leader',d.ents[ord[0]])}
+    else{$('rLab').textContent=t('done');$('rNm').textContent=d.order.slice(0,d.nw).map((x,i)=>t('place',i+1)+' '+x).join(' · ')}
+    const bk=ord.map((i,k)=>{const fin=sim.fin[i]!==null&&sim.fin[i]<=rt;return(k<d.nw&&fin?'w':'')+'|'+(k+1)+'|'+i+'|'+(fin?'F':Math.min(LAPS,Math.floor(Math.max(0,pos[i])/LAPU)+1))}).join(';')+L;
+    if(bk!==brd){brd=bk;$('board').innerHTML=ord.map((i,k)=>{const fin=sim.fin[i]!==null&&sim.fin[i]<=rt;return'<li class="'+(k<d.nw&&fin?'w':'')+'"><b>'+(k+1)+'</b><i style="background:'+TC[d.tank[d.ents[i]]??i]+'"></i><span>'+esc(d.ents[i])+'</span><em>'+(fin?'FIN':esc(t('lapShort',Math.min(LAPS,Math.floor(Math.max(0,pos[i])/LAPU)+1))))+'</em></li>'}).join('')}
+    $('rcopy').hidden=$('rreplay').hidden=ph.p!=='end';if(ph.p!=='end'||cam.z>1.01)rraf=requestAnimationFrame(tick)};tick()}
+/* sound, only after the viewer turns it on */
+let snd=false,AC=null;
+function beep(f,dur,type){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(0.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+dur);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+dur)}
+function boom(){if(!AC)return;const len=AC.sampleRate*0.6,b=AC.createBuffer(1,len,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++)c[i]=(Math.random()*2-1)*(1-i/len)**2;const s2=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=500;g.gain.value=0.5;s2.buffer=b;s2.connect(f).connect(g).connect(AC.destination);s2.start()}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.25,'triangle'),i*140))}
+$('rsnd').onclick=()=>{snd=!snd;if(snd&&!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){snd=false}}if(AC&&AC.state==='suspended')AC.resume();$('rsnd').dataset.t=snd?'soundOff':'soundOn';$('rsnd').textContent=t($('rsnd').dataset.t)};
+{let lw=0;const ro=new ResizeObserver(()=>{const c=$('rc');if($('rRun').hidden||!c||c.clientWidth===lw)return;lw=c.clientWidth;if(rcur&&rcur.st==='run')rstage()});ro.observe($('v-race'))}
+$('lanes').onclick=e=>{const b=e.target.closest('button[data-n]');if(!b||!rcur)return;const n=rcur.ents[+b.dataset.n];rSel=rSel===n?null:n;rBuilt='';rstage()};
+$('garage').onclick=async e=>{const b=e.target.closest('button[data-k]');const d=rcur;if(!b||!d||d.st==='run'||!canW)return;$('rLMsg').textContent='';if(rSel==null){$('rLMsg').textContent=t('raceHowA');return}
+  const k=+b.dataset.k,tank={...d.tank};for(const x in tank)if(tank[x]===k)delete tank[x];tank[rSel]=k;
+  const i=d.ents.indexOf(rSel);rSel=d.ents.find((x,j)=>j>i&&tank[x]==null)||null;
+  try{await db.doc('races/'+d.id).set({title:d.title,ents:d.ents,nw:d.nw,tank,st:'lobby',ts:d.ts,v:1})}catch(err){$('rLMsg').textContent=t('saveFail')}};
+$('ropen').onclick=async()=>{const m=$('rMsg');m.textContent='';if(!db){m.textContent=t('noDb');return}
+  if(rcur&&(rcur.st!=='run'||rphase(rcur,Date.now()).p!=='end')){m.textContent=t('busy');return}
+  const ents=rP.ents(),nw=Math.floor(+$('rwin').value);if(ents.length<2||ents.length>10||!(nw>=1&&nw<ents.length)){m.textContent=t('raceErr');return}
+  const now=Date.now(),id='r'+now.toString(36)+newCode().slice(0,4);rSel=ents[0];
+  try{await db.doc('races/'+id).set({title:clean($('rname').value),ents,nw,tank:{},st:'lobby',ts:now,v:1});rP.clear();rP.cnt();scrollTo({top:$('rSlot').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}catch(e){m.textContent=t('saveFail')}};
+$('rgo').onclick=()=>{const d=rcur,m=$('rLMsg');m.textContent='';if(!d||d.st==='run')return;if(d.ents.some(e=>d.tank[e]==null)){m.textContent=t('raceNeedTank');return}
+  ask(t('raceConfirm',d.ents.length,d.nw),async()=>{const code=newCode(),now=Date.now();
+    try{await db.doc('races/'+d.id).set({title:d.title,ents:d.ents,nw:d.nw,tank:d.tank,st:'run',ts:d.ts,go:now,at:now+LEAD,code,order:rsim(d.ents,code).order,v:1})}catch(e){m.textContent=t('saveFail')}})};
+$('rclose').onclick=()=>{const d=rcur;if(!d||d.st==='run')return;ask(t('closeQ'),async()=>{try{await db.doc('races/'+d.id).delete()}catch(e){$('rLMsg').textContent=t('saveFail')}})};
+function rreplay(d){rAt[d.id]=Date.now()+3000;rcur=d;rBuilt='';rstage();scrollTo({top:$('rSlot').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}
+$('rreplay').onclick=()=>rcur&&rreplay(rcur);
+$('rcopy').onclick=()=>{const d=rcur;if(!d)return;copyTxt('['+t('raceHead')+'] '+(d.title||t('tabRace'))+'\n'+whenTxt(d.go||d.ts)+'\n'+d.order.map((e,i)=>t('place',i+1)+': '+e+(i<d.nw?' ('+t('W')+')':'')).join('\n'),$('rtoast'))};
+function rrecs(){genRecs('rrecs',races.filter(d=>d.st==='run'),d=>d.order.map((e,i)=>(i<d.nw?'<b>':'')+esc(t('place',i+1)+' '+e)+(i<d.nw?'</b>':'')).join(',&nbsp; '),d=>{const o=rsim(d.ents,d.code).order;return o.every((x,i)=>x===d.order[i])},'races',rreplay,'rMsg','tabRace',d=>t('ofN',d.ents.length,d.nw))}
+
+/* ---- wheel ---- */
+const WC=['#f4b400','#3c9ee0','#e2483d','#5bb349','#b06ad9','#ff8a3d','#2ec4b6','#ef6a9a'];
+let wheels=[],wcur=null,wraf=0,wFirst=true,wKey='';const wAt={};
+const WSP=6500,WST=9000;
+function wplan(d){const r=rng(rev(d.code)),spins=[];let rem=d.ents.slice();for(const w of d.win){const m=rem.length,s=360/m,j=rem.indexOf(w),off=(r()-.5)*.6*s,c=(j+.5)*s+off;spins.push({rem:rem.slice(),R:360*6-c});rem=rem.filter(x=>x!==w)}return{spins,rem}}
+function wphase(d,now){const at=wAt[d.id]||d.at,n=d.win.length;if(now<at)return{p:'cd',left:Math.ceil((at-now)/1000),k:0};const e=now-at;if(e>=n*WST)return{p:'end',k:n};const k=Math.floor(e/WST);return{p:'run',k,u:e-k*WST}}
+function wdraw(rem){const m=rem.length,s=360/m,pt=(a,r)=>[(Math.sin(a*Math.PI/180)*r).toFixed(2),(-Math.cos(a*Math.PI/180)*r).toFixed(2)];let h='<circle r="100" fill="#4a3a26"/>';
+  rem.forEach((e,i)=>{const a0=i*s,a1=(i+1)*s,[x0,y0]=pt(a0,96),[x1,y1]=pt(a1,96),col=WC[i%WC.length]+(m%WC.length===1&&i===m-1?'':'');
+    h+=m===1?'<circle r="96" fill="'+WC[0]+'"/>':'<path d="M0 0 L'+x0+' '+y0+' A96 96 0 '+(s>180?1:0)+' 1 '+x1+' '+y1+' Z" fill="'+(i===m-1&&m%WC.length===1?WC[2]:col)+'" stroke="#2a2118" stroke-width="1.2"/>';
+    const mid=a0+s/2,fs=Math.max(5,Math.min(11,140/m+3));h+='<text transform="rotate('+(mid-90).toFixed(2)+') translate(90 0)" text-anchor="end" dominant-baseline="middle" font-size="'+fs.toFixed(1)+'" font-weight="800" fill="#2a2118" font-family="Noto Sans KR,sans-serif">'+esc(e.length>12?e.slice(0,11)+'.':e)+'</text>'});
+  for(let i=0;i<24;i++){const[x,y]=pt(i*15,103);h+='<circle cx="'+x+'" cy="'+y+'" r="2.2" fill="#efe5cf"/>'}
+  $('wg').innerHTML=h}
+function wstage(){cancelAnimationFrame(wraf);const d=wcur,ol=$('wwins');
+  if(!d){$('wT').textContent=t('tabWheel');$('wWhen').textContent='';$('wInfo').textContent='';$('wLab').textContent='';$('wNm').textContent=t('wheelIdle');ol.innerHTML='';$('wcopy').hidden=$('wreplay').hidden=true;wdraw(['?','?','?','?','?','?']);$('wg').setAttribute('transform','');wKey='';return}
+  $('wT').textContent=d.title||t('tabWheel');$('wWhen').textContent=whenTxt(d.ts);$('wInfo').textContent=t('ofN',d.ents.length,d.win.length);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let shown=-1;wKey='';
+  const tick=()=>{const ph=wphase(d,Date.now()),n=d.win.length;let rem,rot=0,done;
+    if(ph.p==='cd'){rem=d.ents;done=0;$('wLab').textContent=t('soon');$('wNm').textContent=String(ph.left)}
+    else if(ph.p==='run'){const sp=d.plan.spins[ph.k];rem=sp.rem;const f=reduce?1:Math.min(1,ph.u/WSP);rot=sp.R*(1-(1-f)**3);done=ph.k+(f>=1?1:0);
+      $('wLab').textContent=f>=1?t('nth',ph.k+1):t('wheelSpin',ph.k+1);$('wNm').textContent=f>=1?d.win[ph.k]:'. . .'}
+    else{const sp=d.plan.spins[n-1];rem=sp.rem;rot=sp.R;done=n;$('wLab').textContent=t('done');$('wNm').textContent=d.win.join(', ')}
+    const key=rem.join('\u0001')+L;if(key!==wKey){wdraw(rem);wKey=key}$('wg').setAttribute('transform','rotate('+rot.toFixed(2)+')');
+    if(done!==shown){ol.innerHTML='';for(let i=0;i<done;i++){const li=document.createElement('li');li.textContent=(i+1)+'. '+d.win[i];ol.appendChild(li)}shown=done}
+    $('wcopy').hidden=$('wreplay').hidden=ph.p!=='end';if(ph.p!=='end')wraf=requestAnimationFrame(tick)};tick()}
+$('wgo').onclick=()=>{const m=$('wMsg');m.textContent='';if(!db){m.textContent=t('noDb');return}
+  const now0=Date.now();if(wheels.some(d=>wphase(d,now0).p!=='end')){m.textContent=t('busy');return}
+  const ents=wP.ents(),n=Math.floor(+$('wwin').value);if(ents.length<2||ents.length>30||!(n>=1&&n<ents.length)){m.textContent=t('wheelErr');return}
+  ask(t('confirm',ents.length,n),async()=>{const code=newCode(),now=Date.now(),id='w'+now.toString(36)+code.slice(0,4);
+    $('wgo').disabled=true;try{await db.doc('wheels/'+id).set({title:clean($('wname').value),ents,win:pick(ents,n,code),code,ts:now,at:now+LEAD,v:1});wP.clear();wP.cnt()}catch(e){m.textContent=t('saveFail')}finally{$('wgo').disabled=false}})};
+function wreplay(d){wAt[d.id]=Date.now()+3000;wcur=d;wstage();scrollTo({top:$('wSlot').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}
+$('wreplay').onclick=()=>wcur&&wreplay(wcur);
+$('wcopy').onclick=()=>{const d=wcur;if(!d)return;copyTxt('['+t('wheelHead')+'] '+(d.title||t('tabWheel'))+'\n'+whenTxt(d.ts)+'\n'+t('ofN',d.ents.length,d.win.length)+'\n'+d.win.map((w,i)=>(i+1)+'. '+w).join('\n'),$('wtoast'))};
+function wrecs(){genRecs('wrecs',wheels,d=>d.win.map((w,i)=>(i+1)+'. '+esc(w)).join('&nbsp;&nbsp; '),d=>{const w=pick(d.ents,d.win.length,d.code);return w.every((x,i)=>x===d.win[i])},'wheels',wreplay,'wMsg','tabWheel',d=>t('ofN',d.ents.length,d.win.length))}
+
+/* ---- hero tournament ---- */
+const HER=[['tank',1500,62,60,.8],['tank',1700,52,52,.7],['fight',1100,112,30,1.1],['fight',1000,102,26,1.3],['snipe',800,140,15,.8],['snipe',760,132,15,.9],['art',860,92,20,.7],['art',900,86,20,.75],['sup',900,62,25,.9],['sup',860,56,25,1]];
+const HCOL={tank:'#3c9ee0',fight:'#e2483d',snipe:'#b06ad9',art:'#ff8a3d',sup:'#5bb349'};
+const hexOf=r=>[0,0,0,0].map(()=>Math.floor(r()*4294967296).toString(16).padStart(8,'0')).join('');
+function battle(A,B,code){const r=rng(code),U=[];[A,B].forEach((sq,tm)=>sq.forEach((h,k)=>{const H=HER[h];U.push({tm,k,h,role:H[0],hp:H[1],max:H[1],atk:H[2],def:H[3],cd:1/H[4],tmr:r()*1/H[4],sh:0,c:0})}));
+  const ev=[];let t=0,win=-1,step=0;const alive=tm=>U.filter(u=>u.tm===tm&&u.hp>0);
+  const hit=(src,tg,mult,kind)=>{let d=Math.round(src.atk*2.2*mult*(0.85+0.3*r())*100/(100+tg.def));const a=Math.min(tg.sh,d);tg.sh-=a;const real=d-a;tg.hp=Math.max(0,tg.hp-real);return[U.indexOf(tg),d]};
+  while(t<30){const ord=step%2?[5,6,7,8,9,0,1,2,3,4]:[0,1,2,3,4,5,6,7,8,9];
+    for(const i of ord){const u=U[i];if(u.hp<=0)continue;u.tmr-=0.1;if(u.tmr>0)continue;u.tmr+=u.cd;u.c++;
+      const en=alive(1-u.tm);if(!en.length)break;const fr=en.filter(x=>x.k<2),pool=fr.length?fr:en,tg=pool[Math.floor(r()*pool.length)],sk=u.c%3===0;
+      if(!sk){ev.push([t,i,'a',[hit(u,tg,1)]]);continue}
+      if(u.role==='tank'){u.sh+=Math.round(u.max*0.2);ev.push([t,i,'sh',[[i,Math.round(u.max*0.2)]]]);}
+      else if(u.role==='fight')ev.push([t,i,'s',[hit(u,tg,2.2)]]);
+      else if(u.role==='snipe'){const low=en.slice().sort((a,b)=>a.hp-b.hp||a.k-b.k)[0];ev.push([t,i,'s',[hit(u,low,2.4)]])}
+      else if(u.role==='art')ev.push([t,i,'aoe',en.map(x=>hit(u,x,0.85))]);
+      else{const al=alive(u.tm);if(u.h===8){const low=al.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max||a.k-b.k)[0],v=Math.min(260,low.max-low.hp);low.hp+=v;ev.push([t,i,'heal',[[U.indexOf(low),v]]])}else{ev.push([t,i,'heal',al.map(x=>{const v=Math.min(110,x.max-x.hp);x.hp+=v;return[U.indexOf(x),v]})])}}}
+    t=Math.round((t+0.1)*10)/10;step++;const a0=alive(0).length,a1=alive(1).length;if(!a0||!a1){win=a0?0:1;break}}
+  if(win<0){const f=tm=>U.filter(u=>u.tm===tm).reduce((s2,u)=>s2+u.hp/u.max,0),f0=f(0),f1=f(1);win=f0>f1?0:f1>f0?1:(r()<.5?0:1)}
+  return{ev,win,dur:t}}
+function tourn(ents,code){const r=rng(rev(code)),n=ents.length,order=pick(ents,n,code),sq={};
+  for(const e of ents){const f=[0,1,2,3],b=[4,5,6,7,8,9],s2=[];for(let k=0;k<2;k++)s2.push(f.splice(Math.floor(r()*f.length),1)[0]);for(let k=0;k<3;k++)s2.push(b.splice(Math.floor(r()*b.length),1)[0]);sq[e]=s2}
+  let P=2;while(P<n)P*=2;const by=P-n,slots=[];for(let i=0;i<by;i++)slots.push(order[i],null);for(let i=by;i<n;i+=2)slots.push(order[i],order[i+1]);
+  const rounds=[slots],matches=[];let cur=slots,ri=0;
+  while(cur.length>1){const nx=[],left=cur.length/2;for(let k=0;k<cur.length;k+=2){const a=cur[k],b=cur[k+1];if(b===null){nx.push(a);continue}const mc=hexOf(r),bt=battle(sq[a],sq[b],mc);const w=bt.win?b:a;matches.push({ri,left,k:k/2,a,b,w,l:bt.win?a:b,bt});nx.push(w)}rounds.push(nx);cur=nx;ri++}
+  const fin=matches[matches.length-1],res=[fin.w,fin.l];for(const m of matches)if(m.left===2&&m!==fin)res.push(m.l);
+  if(n===2)res.length=2;
+  let tm=0;for(const m of matches){const sp=m.left===1?1:1.5;m.t0=tm;m.len=2200+m.bt.dur*1000/sp+2600;m.sp=sp;tm+=m.len}
+  return{order,sq,rounds,matches,res,end:tm}}
+const rdName=left=>t(left===1?'rd1':left===2?'rd2':left===4?'rd4':'rd8');
+let tours=[],ucur=null,uraf=0,uFirst=true;const uAt={};
+function uphase(d,now){const at=uAt[d.id]||d.at;if(now<at)return{p:'cd',left:Math.ceil((at-now)/1000)};const e=now-at;if(e>=d.g.end)return{p:'end',e};let m=d.g.matches.findIndex(x=>e<x.t0+x.len);return{p:'run',e,m}}
+function ubrk(d,e,cm){const g=d.g,done=m=>e>=m.t0+m.len,rnds=[];let size=g.rounds[0].length;
+  const known=(ri,idx)=>{if(ri===0)return g.rounds[0][idx];const mm=g.matches.find(x=>x.ri===ri-1&&x.k===Math.floor(idx/1)&&false);return null};
+  /* rebuild visible names per round */
+  const vis=[g.rounds[0].slice()];for(let ri=0;ri<g.rounds.length-1;ri++){const prev=vis[ri],nx=[];for(let k=0;k<prev.length;k+=2){const a=g.rounds[ri][k],b=g.rounds[ri][k+1];if(b===null){nx.push(prev[k]);continue}const m=g.matches.find(x=>x.ri===ri&&x.k===k/2);nx.push(m&&done(m)?m.w:null)}vis.push(nx)}
+  let h='';for(let ri=0;ri<vis.length-1;ri++){const left=vis[ri].length/2;h+='<div class="rd"><h4>'+esc(rdName(left))+'</h4>';
+    for(let k=0;k<vis[ri].length;k+=2){const a=vis[ri][k],b=vis[ri][k+1],raw=g.rounds[ri][k+1],m=g.matches.find(x=>x.ri===ri&&x.k===k/2),fin=m&&done(m),now=m&&g.matches.indexOf(m)===cm;
+      const c=x=>x==null?'':fin?(x===m.w?'w':'l'):'k';h+='<div class="m'+(now?' now':'')+'"><div class="'+c(a)+'">'+esc(a??'')+'</div><div class="'+(raw===null?'':c(b))+'">'+esc(raw===null?t('bye'):(b??''))+'</div></div>'}
+    h+='</div>'}
+  const ch=vis[vis.length-1][0];h+='<div class="rd"><h4>'+esc(t('champ',''))+'</h4><div class="m"><div class="'+(ch?'w':'')+'">'+esc(ch??'')+'</div></div></div>';
+  $('brk').innerHTML=h}
+let uctx=null;
+function usize(){const c=$('uc'),w=c.clientWidth||600,h=Math.round(w*0.56),dpr=Math.min(2,devicePixelRatio||1);c.style.height=h+'px';c.width=w*dpr;c.height=h*dpr;uctx=c.getContext('2d');uctx.setTransform(dpr,0,0,dpr,0,0);return[w,h]}
+let UW=0,UH=0;
+function upos(tm,k){const x=k<2?0.37:0.15,y=k<2?[0.32,0.68][k]:[0.17,0.5,0.83][k-2];return[(tm?1-x:x)*UW,y*UH]}
+function glyph(g,role,R){g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=R*0.13;g.lineCap='round';g.beginPath();
+  if(role==='tank'){g.moveTo(-R*.4,-R*.45);g.lineTo(R*.4,-R*.45);g.lineTo(R*.4,0);g.quadraticCurveTo(R*.3,R*.4,0,R*.55);g.quadraticCurveTo(-R*.3,R*.4,-R*.4,0);g.closePath();g.stroke()}
+  else if(role==='fight'){g.moveTo(-R*.4,R*.4);g.lineTo(R*.4,-R*.4);g.moveTo(-R*.4,-R*.4);g.lineTo(R*.4,R*.4);g.stroke()}
+  else if(role==='snipe'){g.arc(0,0,R*.35,0,7);g.moveTo(0,-R*.55);g.lineTo(0,R*.55);g.moveTo(-R*.55,0);g.lineTo(R*.55,0);g.stroke()}
+  else if(role==='art'){g.moveTo(0,-R*.5);g.lineTo(R*.18,-R*.1);g.lineTo(R*.18,R*.45);g.lineTo(-R*.18,R*.45);g.lineTo(-R*.18,-R*.1);g.closePath();g.fill()}
+  else{g.moveTo(0,-R*.45);g.lineTo(0,R*.45);g.moveTo(-R*.45,0);g.lineTo(R*.45,0);g.stroke()}}
+function udraw(d,mi,me){const g=uctx;g.clearRect(0,0,UW,UH);const grd=g.createLinearGradient(0,0,0,UH);grd.addColorStop(0,'#2c2318');grd.addColorStop(1,'#14100b');g.fillStyle=grd;g.fillRect(0,0,UW,UH);
+  g.strokeStyle='rgba(239,229,207,.12)';g.setLineDash([6,8]);g.beginPath();g.moveTo(UW/2,10);g.lineTo(UW/2,UH-10);g.stroke();g.setLineDash([]);
+  if(mi<0)return;const m=d.g.matches[mi],bt=m.bt,sqs=[d.g.sq[m.a],d.g.sq[m.b]],R=UH*0.068;
+  const bt0=(me-2200)*m.sp/1000;const st=[];sqs.forEach((sq,tm)=>sq.forEach((h,k)=>st.push({tm,k,h,hp:HER[h][1],max:HER[h][1],sh:0})));
+  for(const v of bt.ev){if(v[0]>bt0)break;for(const[ti,val]of v[3]){const u=st[ti];if(v[2]==='heal')u.hp=Math.min(u.max,u.hp+val);else if(v[2]==='sh')u.sh+=val;else{const a=Math.min(u.sh,val);u.sh-=a;u.hp=Math.max(0,u.hp-(val-a))}}}
+  g.font='400 '+Math.round(UH*0.07)+'px "Black Han Sans",sans-serif';g.textAlign='center';g.fillStyle='#efe5cf';g.fillText(m.a,UW*0.25,UH*0.08+4);g.fillText(m.b,UW*0.75,UH*0.08+4);g.fillStyle='#f4b400';g.fillText('VS',UW/2,UH*0.08+4);
+  st.forEach((u,i)=>{const[x,y]=upos(u.tm,u.k),dead=u.hp<=0;g.save();g.translate(x,y+UH*0.04);g.globalAlpha=dead?.35:1;
+    g.fillStyle=HCOL[HER[u.h][0]];g.beginPath();g.arc(0,0,R,0,7);g.fill();g.lineWidth=4;g.strokeStyle=u.tm?'#ef6a5c':'#7fc8f2';g.stroke();
+    if(u.sh>0){g.strokeStyle='rgba(180,220,255,.9)';g.lineWidth=3;g.beginPath();g.arc(0,0,R+6,0,7);g.stroke()}
+    glyph(g,HER[u.h][0],R);
+    g.fillStyle='#120e09';g.fillRect(-R,R+5,R*2,6);g.fillStyle=u.hp/u.max>.35?'#5bb349':'#e2483d';g.fillRect(-R,R+5,R*2*u.hp/u.max,6);
+    g.fillStyle='#efe5cf';g.font='700 '+Math.max(11,Math.round(UH*0.035))+'px "Noto Sans KR",sans-serif';g.fillText(t('h'+u.h),0,R+16+Math.max(11,Math.round(UH*0.035)));
+    if(dead){g.globalAlpha=1;g.strokeStyle='#e2483d';g.lineWidth=4;g.beginPath();g.moveTo(-R*.6,-R*.6);g.lineTo(R*.6,R*.6);g.moveTo(R*.6,-R*.6);g.lineTo(-R*.6,R*.6);g.stroke()}g.restore()});
+  for(const v of bt.ev){const age=bt0-v[0];if(age<0)break;if(age>0.9)continue;const su=st[v[1]],[sx,sy]=upos(su.tm,su.k);
+    for(const[ti,val]of v[3]){const tu=st[ti],[tx,ty]=upos(tu.tm,tu.k),Y=ty+UH*0.04,SY=sy+UH*0.04;
+      if((v[2]==='a'||v[2]==='s')&&age<0.3){const f=age/0.3;g.fillStyle=v[2]==='s'?'#f4b400':'#fff3c4';g.beginPath();g.arc(sx+(tx-sx)*f,SY+(Y-SY)*f,v[2]==='s'?7:4,0,7);g.fill()}
+      if(v[2]==='aoe'&&age<0.5){g.globalAlpha=1-age/0.5;g.fillStyle='#ff8a3d';g.beginPath();g.arc(tx,Y,R*(0.6+age*2),0,7);g.fill();g.globalAlpha=1}
+      const show=v[2]==='a'||v[2]==='s'?age>0.25:true;if(show&&val>0){g.globalAlpha=Math.max(0,1-age/0.9);g.font='800 '+(v[2]==='s'?22:16)+'px sans-serif';g.fillStyle=v[2]==='heal'?'#7fc28b':v[2]==='sh'?'#9fd0ff':v[2]==='s'?'#f4b400':'#fff';g.fillText((v[2]==='heal'||v[2]==='sh'?'+':'-')+val,tx,Y-R-6-age*30);g.globalAlpha=1}}}
+  if(me>2200+bt.dur*1000/m.sp){const w=m.w;g.fillStyle='rgba(18,14,9,.6)';g.fillRect(0,UH*0.4,UW,UH*0.2);g.font='400 '+Math.round(UH*0.1)+'px "Black Han Sans",sans-serif';g.fillStyle='#f4b400';g.fillText(t('winsB',w),UW/2,UH*0.535)}
+  else if(me<2200){g.fillStyle='rgba(18,14,9,.6)';g.fillRect(0,UH*0.4,UW,UH*0.2);g.font='400 '+Math.round(UH*0.1)+'px "Black Han Sans",sans-serif';g.fillStyle='#efe5cf';g.fillText(m.a+'  VS  '+m.b,UW/2,UH*0.535)}}
+function ustage(){cancelAnimationFrame(uraf);const d=ucur;
+  if(!d){$('uT').textContent=t('tabTour');$('uWhen').textContent='';$('uInfo').textContent='';$('uLab').textContent='';$('uNm').textContent=t('tourIdle');$('brk').innerHTML='';$('ucopy').hidden=$('ureplay').hidden=true;[UW,UH]=usize();udraw(null,-1,0);return}
+  $('uT').textContent=d.title||t('tabTour');$('uWhen').textContent=whenTxt(d.ts);$('uInfo').textContent=t('ofN',d.ents.length,d.nw);[UW,UH]=usize();let bk='';
+  const tick=()=>{const now=Date.now(),ph=uphase(d,now),g=d.g;let mi=-1,me=0;
+    if(ph.p==='cd'){$('uLab').textContent=t('soon');$('uNm').textContent=String(ph.left)}
+    else if(ph.p==='run'){mi=ph.m;const m=g.matches[mi];me=ph.e-m.t0;$('uLab').textContent=t('matchN',rdName(m.left),m.k+1-g.matches.filter(x=>x.ri===m.ri&&x.k<m.k&&false).length);$('uNm').textContent=me>2200+m.bt.dur*1000/m.sp?t('winsB',m.w):m.a+'  VS  '+m.b}
+    else{mi=g.matches.length-1;const m=g.matches[mi];me=m.len-1;$('uLab').textContent=t('done');$('uNm').textContent=t('champ',g.res[0])}
+    udraw(d,mi,me);const key=(ph.p==='end'?'E':ph.p==='cd'?'C':g.matches.filter(x=>ph.e>=x.t0+x.len).length+'.'+mi)+L;if(key!==bk){bk=key;ubrk(d,ph.p==='cd'?-1:ph.p==='end'?1e12:ph.e,ph.p==='run'?mi:-1)}
+    $('ucopy').hidden=$('ureplay').hidden=ph.p!=='end';if(ph.p!=='end')uraf=requestAnimationFrame(tick)};tick()}
+{let lw=0;const ro=new ResizeObserver(()=>{const c=$('uc');if(!c||$('v-tour').hidden||c.clientWidth===lw)return;lw=c.clientWidth;ustage()});ro.observe($('v-tour'))}
+const uP=picker('u','lwd_uon');
+$('ugo').onclick=()=>{const m=$('uMsg');m.textContent='';if(!db){m.textContent=t('noDb');return}
+  const now0=Date.now();if(tours.some(d=>uphase(d,now0).p!=='end')){m.textContent=t('busy');return}
+  const ents=uP.ents();if(ents.length<2||ents.length>16){m.textContent=t('tourErr');return}const nw=Math.max(1,Math.min(ents.length>2?4:2,Math.floor(+$('uwin').value)||1));
+  ask(t('tourConfirm',ents.length),async()=>{const code=newCode(),now=Date.now(),id='u'+now.toString(36)+code.slice(0,4),g=tourn(ents,code);
+    $('ugo').disabled=true;try{await db.doc('tours/'+id).set({title:clean($('uname').value),ents,nw:Math.min(nw,g.res.length),res:g.res,code,ts:now,at:now+LEAD,v:1});uP.clear();uP.cnt()}catch(e){m.textContent=t('saveFail')}finally{$('ugo').disabled=false}})};
+function ureplay(d){uAt[d.id]=Date.now()+3000;ucur=d;ustage();scrollTo({top:$('uSlot').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}
+$('ureplay').onclick=()=>ucur&&ureplay(ucur);
+const ulab=(d,i)=>i===0?t('champ',d.g.res[0]):(i===1?t('runner'):t('semi'))+' '+d.g.res[i];
+$('ucopy').onclick=()=>{const d=ucur;if(!d)return;copyTxt('['+t('tourHead')+'] '+(d.title||t('tabTour'))+'\n'+whenTxt(d.ts)+'\n'+d.g.res.slice(0,d.nw).map((x,i)=>ulab(d,i)).join('\n'),$('utoast'))};
+function urecs(){genRecs('urecs',tours,d=>d.g.res.slice(0,d.nw).map((x,i)=>'<b>'+esc(ulab(d,i))+'</b>').join(',&nbsp; '),d=>{const g=tourn(d.ents,d.code);return g.res.length===d.res.length&&g.res.every((x,i)=>x===d.res[i])},'tours',ureplay,'uMsg','tabTour',d=>t('ofN',d.ents.length,d.nw))}
+
+/* ---- tabs ---- */
+const VIEWS={lotto:['v-lotto','tabL',()=>stage()],ladder:['v-ladder','tabD',()=>lstage()],race:['v-race','tabR',()=>rstage()],wheel:['v-wheel','tabW',()=>wstage()],tour:['v-tour','tabU',()=>ustage()]};
+function route(){const h=location.hash.slice(1),cur0=VIEWS[h]?h:'lotto';for(const[k,[v,tb]]of Object.entries(VIEWS)){$(v).hidden=k!==cur0;$(tb).setAttribute('aria-current',k===cur0?'page':'false')}VIEWS[cur0][2]()}
+addEventListener('hashchange',route);
+
+
+/* ---- language ---- */
+function applyLang(){document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=t(el.dataset.tp));
+  document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===L)));
+  document.documentElement.lang=L==='pt'?'pt-BR':L==='zh'?'zh-TW':L;conn();$('mode').textContent=t(canW?'modeA':'modeV');$('peers').textContent=t('watch',peersN);
+  if(!$('admin').hidden){selN();lsel()}recs();lrecs();rrecs();wrecs();urecs();if(canW){rP.cnt();wP.cnt();uP.cnt()}route()}
+function setLang(l){L=LANGS.includes(l)?l:'ko';try{localStorage.setItem('lw_lang',L)}catch(e){}applyLang()}
+document.querySelector('.langs').onclick=e=>{const b=e.target.closest('button[data-lang]');if(b)setLang(b.dataset.lang)};
+let connS='conning';function conn(s){if(s)connS=s;$('connT').textContent=t(connS);$('conn').classList.toggle('on',connS==='live')}
+{let sv=null;try{sv=localStorage.getItem('lw_lang')}catch(e){}const nv=(navigator.language||'ko').toLowerCase();
+ L=sv&&LANGS.includes(sv)?sv:nv.startsWith('ko')?'ko':nv.startsWith('de')?'de':nv.startsWith('id')||nv.startsWith('in')?'id':nv.startsWith('pt')?'pt':nv.startsWith('zh')?'zh':'en';applyLang()}
+
+
+/* ---- officer login ---- */
+$('login').onclick=async()=>{try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await window.FBAUTH.signInWithPopup(p);location.reload()}catch(e){try{const p=new firebase.auth.GoogleAuthProvider();await window.FBAUTH.signInWithRedirect(p)}catch(e2){}}};
+$('logout').onclick=async()=>{try{await window.FBAUTH.signOut()}catch(e){}location.reload()};
+(async()=>{const u=await window.FBUSER,r=await window.FBROLE;$('login').hidden=!!u;$('logout').hidden=!u;if(u&&!r.admin){$('mode').textContent=t('notAdmin')}
+  if(r.sup){$('supAdm').hidden=false;const db2=window.FB;const draw=()=>db2.collection('admins').get().then(q=>{const ul=$('admList');ul.innerHTML='';q.docs.forEach(d=>{const li=document.createElement('li');li.textContent=d.id+'  ';const b=document.createElement('button');b.textContent='x';b.style.minHeight='32px';b.onclick=async()=>{await db2.doc('admins/'+d.id).delete();draw()};li.appendChild(b);ul.appendChild(li)})});draw();
+    $('admAdd').onclick=async()=>{const em=$('admEmail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return;try{await db2.doc('admins/'+em).set({ts:Date.now()});$('admEmail').value='';draw()}catch(e){$('admMsg').textContent=t('saveFail')}}}})();
+/* ---- connect ---- */
+const valid=x=>x&&Array.isArray(x.ents)&&Array.isArray(x.win)&&typeof x.code==='string'&&/^[0-9a-f]{32}$/.test(x.code)&&typeof x.ts==='number'&&typeof x.at==='number';
+(async()=>{
+  const to=setTimeout(()=>conn('offline'),12000);
+  try{db=await window.APP.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(to);conn('offline');recs();lrecs();rrecs();wrecs();urecs();return}
+  try{const u=await window.APP.use('user');canW=u?await u.can():false}catch(e){canW=false}
+  $('mode').textContent=t(canW?'modeA':'modeV');
+  if(canW){$('admin').hidden=false;$('grid').classList.remove('solo');$('ladmin').hidden=false;$('lgrid').classList.remove('solo');for(const x of['r','w','u']){$(x+'admin').hidden=false;$(x+'grid').classList.remove('solo')}}
+  db.collection('draws').orderBy('ts','desc').limit(8).onSnapshot(snap=>{clearTimeout(to);conn('live');
+    const now=Date.now(),prevIds=new Set(draws.map(d=>d.id));
+    draws=snap.docs.map(s=>{const x=s.data();return valid(x)?{id:s.id,title:clean(x.title),ents:x.ents.map(clean),win:x.win.map(clean),code:x.code,ts:x.ts,at:x.at}:null}).filter(Boolean);
+    for(const d of draws)if(!firstSnap&&!prevIds.has(d.id)&&!localAt[d.id]&&d.at>d.ts)localAt[d.id]=now+Math.min(d.at-d.ts,LEAD);
+    firstSnap=false;const top=draws[0]||null;
+    if(!cur||!draws.some(d=>d.id===cur.id)||(top&&top.id!==cur.id&&!prevIds.has(top.id))){cur=top;stage();if(top&&phase(top,now).p!=='end'&&location.hash==='#ladder')location.hash='lotto'}
+    recs()},err=>{clearTimeout(to);conn('offline')});
+  if(canW)db.doc('roster/main').onSnapshot(s=>{if(!s.exists)return;const x=s.data();if(Array.isArray(x.names)){roster=x.names.map(clean).filter(Boolean);if(canW&&$('rEdit').hidden)names();if(canW){lnames();rP.draw();wP.draw();uP.draw()}}},()=>{});
+  if(canW){names();lnames();rP.draw();wP.draw();uP.draw()}
+  db.collection('tours').orderBy('ts','desc').limit(8).onSnapshot(snap=>{const now=Date.now(),prev=new Set(tours.map(d=>d.id)),old={};for(const d of tours)old[d.id]=d;
+    tours=snap.docs.map(s=>{const x=s.data();if(!x||!Array.isArray(x.ents)||x.ents.length<2||x.ents.length>16||!okCode(x.code)||typeof x.ts!=='number'||typeof x.at!=='number')return null;const ents=x.ents.map(clean);if(new Set(ents).size!==ents.length)return null;
+      const d={id:s.id,title:clean(x.title),ents,code:x.code,ts:x.ts,at:x.at,res:Array.isArray(x.res)?x.res.map(clean):[]};d.g=old[s.id]&&old[s.id].code===x.code?old[s.id].g:tourn(ents,x.code);d.nw=Math.max(1,Math.min(d.g.res.length,Math.floor(+x.nw)||1));return d}).filter(Boolean);
+    for(const d of tours)if(!uFirst&&!prev.has(d.id)&&!uAt[d.id]&&d.at>d.ts)uAt[d.id]=now+Math.min(d.at-d.ts,LEAD);
+    const top=tours[0]||null;
+    if(!ucur||!tours.some(d=>d.id===ucur.id)||(top&&top.id!==ucur.id&&!prev.has(top.id))){ucur=top;if(!$('v-tour').hidden)ustage();if(top&&!uFirst&&uphase(top,now).p!=='end'&&location.hash!=='#tour')location.hash='tour'}
+    uFirst=false;urecs()},()=>{});
+  const okCode=c=>typeof c==='string'&&/^[0-9a-f]{32}$/.test(c);
+  db.collection('races').orderBy('ts','desc').limit(8).onSnapshot(snap=>{const now=Date.now();
+    races=snap.docs.map(s=>{const x=s.data();if(!x||!Array.isArray(x.ents)||x.ents.length<2||x.ents.length>10||typeof x.ts!=='number')return null;const ents=x.ents.map(clean);
+      const tank={};if(x.tank&&typeof x.tank==='object')for(const e of ents){const k=x.tank[e];if(Number.isInteger(k)&&k>=0&&k<10)tank[e]=k}
+      const d={id:s.id,title:clean(x.title),ents,nw:Math.max(1,Math.min(ents.length-1,Math.floor(+x.nw)||1)),tank,st:x.st==='run'?'run':'lobby',ts:x.ts};
+      if(d.st==='run'){if(!okCode(x.code)||!Array.isArray(x.order)||typeof x.at!=='number')return null;d.code=x.code;d.order=x.order.map(clean);d.at=x.at;d.go=typeof x.go==='number'?x.go:x.ts;if(d.order.length!==ents.length)return null;const old=races.find(o=>o.id===s.id&&o.code===x.code);d.sim=old?old.sim:rsim(ents,x.code)}return d}).filter(Boolean);
+    for(const d of races){if(d.st==='run'&&!rFirst&&rPrevSt[d.id]!=='run'&&!rAt[d.id])rAt[d.id]=now+Math.min(d.at-d.go,LEAD);}
+    const top=races[0]||null,seen=rcur&&rPrevSt[rcur.id]!==undefined;
+    const isNew=top&&(rPrevSt[top.id]===undefined||rPrevSt[top.id]!==top.st);
+    for(const d of races)rPrevSt[d.id]=d.st;
+    const same=rcur&&races.find(d=>d.id===rcur.id);
+    rcur=(!same||(top&&top.id!==rcur.id&&isNew))?top:same;rBuilt='';rstage();
+    if(rcur&&rcur===top&&isNew&&!rFirst&&(top.st==='lobby'||rphase(top,now).p!=='end')&&location.hash!=='#race')location.hash='race';
+    rFirst=false;rrecs()},()=>{});
+  db.collection('wheels').orderBy('ts','desc').limit(8).onSnapshot(snap=>{const now=Date.now(),prev=new Set(wheels.map(d=>d.id));
+    wheels=snap.docs.map(s=>{const x=s.data();if(!x||!Array.isArray(x.ents)||!Array.isArray(x.win)||!okCode(x.code)||typeof x.ts!=='number'||typeof x.at!=='number')return null;const ents=x.ents.map(clean),win=x.win.map(clean);if(ents.length<2||ents.length>30||!win.length||win.some(w=>!ents.includes(w)))return null;const d={id:s.id,title:clean(x.title),ents,win,code:x.code,ts:x.ts,at:x.at};d.plan=wplan(d);return d}).filter(Boolean);
+    for(const d of wheels)if(!wFirst&&!prev.has(d.id)&&!wAt[d.id]&&d.at>d.ts)wAt[d.id]=now+Math.min(d.at-d.ts,LEAD);
+    const top=wheels[0]||null;
+    if(!wcur||!wheels.some(d=>d.id===wcur.id)||(top&&top.id!==wcur.id&&!prev.has(top.id))){wcur=top;wstage();if(top&&wphase(top,now).p!=='end'&&location.hash!=='#wheel')location.hash='wheel'}
+    wFirst=false;wrecs()},()=>{});
+  const lvalid=x=>x&&Array.isArray(x.ents)&&x.ents.length>=2&&x.ents.length<=20&&Array.isArray(x.labs)&&x.labs.length===x.ents.length&&Array.isArray(x.res)&&typeof x.code==='string'&&/^[0-9a-f]{32}$/.test(x.code)&&typeof x.ts==='number'&&typeof x.at==='number';
+  db.collection('ladders').orderBy('ts','desc').limit(8).onSnapshot(snap=>{const now=Date.now(),prev=new Set(lads.map(d=>d.id));
+    lads=snap.docs.map(s=>{const x=s.data();if(!lvalid(x))return null;const ents=x.ents.map(clean),labs=x.labs.map(clean);return{id:s.id,title:clean(x.title),ents,labs,res:x.res.map(clean),code:x.code,ts:x.ts,at:x.at,g:lgen(ents.length,labs,x.code)}}).filter(Boolean);
+    for(const d of lads)if(!lFirst&&!prev.has(d.id)&&!lAt[d.id]&&d.at>d.ts)lAt[d.id]=now+Math.min(d.at-d.ts,LEAD);
+    lFirst=false;const top=lads[0]||null;
+    if(!lcur||!lads.some(d=>d.id===lcur.id)||(top&&top.id!==lcur.id&&!prev.has(top.id))){lcur=top;lBuilt='';if(!$('v-ladder').hidden)lstage();if(top&&lcur===top&&lphase(top,Date.now()).p!=='end'&&location.hash!=='#ladder')location.hash='ladder'}
+    lrecs()},()=>{});
+  try{const room=null;if(room){room.presence({w:1});room.onPeers(ps=>{peersN=Array.isArray(ps)?ps.length:Object.keys(ps||{}).length;$('peers').hidden=!peersN;$('peers').textContent=t('watch',peersN)})}}catch(e){}
+})();
+}
+</script>
+</body>
+</html>
