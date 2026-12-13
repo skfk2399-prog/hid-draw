@@ -367,10 +367,10 @@ try{firebase.initializeApp({apiKey:"AIzaSyBTPwa-6YHmtOvP_owWpVEStzFiYsjNk1A",aut
   window.FB=firebase.firestore();window.FBAUTH=firebase.auth()}catch(e){console.error(e)}
 window.FBUSER=new Promise(res=>{if(!window.FBAUTH)return res(null);const off=window.FBAUTH.onAuthStateChanged(u=>{off();res(u)})});
 window.FBROLE=(async()=>{const u=await window.FBUSER;if(!u||!window.FB)return{admin:false,sup:false,email:''};const em=(u.email||'').toLowerCase();let sup=false,admin=false;
-  try{await window.FB.collection('admins').limit(1).get();sup=true;admin=true}catch(e){}
+  let err='';try{await window.FB.collection('admins').limit(1).get();sup=true;admin=true}catch(e){err=e&&e.code||String(e)}
   if(!admin){try{const d=await window.FB.doc('admins/'+em).get();admin=d.exists}catch(e){}}
   if(!admin){try{await window.FB.doc('live/ping').get();}catch(e){}}
-  return{admin,sup,email:em}})();
+  return{admin,sup,email:em,err}})();
 window.APP={use:async n=>n==='db'?window.FB:n==='user'?{can:async()=>(await window.FBROLE).admin}:null};
 </script>
 <script>
@@ -1012,7 +1012,7 @@ let connS='conning';function conn(s){if(s)connS=s;$('connT').textContent=t(connS
 /* ---- officer login ---- */
 $('login').onclick=async()=>{try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await window.FBAUTH.signInWithPopup(p);location.reload()}catch(e){try{const p=new firebase.auth.GoogleAuthProvider();await window.FBAUTH.signInWithRedirect(p)}catch(e2){}}};
 $('logout').onclick=async()=>{try{await window.FBAUTH.signOut()}catch(e){}location.reload()};
-(async()=>{const u=await window.FBUSER,r=await window.FBROLE;$('login').hidden=!!u;$('logout').hidden=!u;if(u&&!r.admin){$('mode').textContent=t('notAdmin')}
+(async()=>{const u=await window.FBUSER,r=await window.FBROLE;$('login').hidden=!!u;$('logout').hidden=!u;if(u){$('logout').textContent=t('logout')+' ('+(r.email||'?')+')'}if(u&&!r.admin){setTimeout(()=>{$('mode').textContent=t('notAdmin')+' ['+(r.err||'')+']'},300)}
   if(r.sup){$('supAdm').hidden=false;const db2=window.FB;const draw=()=>db2.collection('admins').get().then(q=>{const ul=$('admList');ul.innerHTML='';q.docs.forEach(d=>{const li=document.createElement('li');li.textContent=d.id+'  ';const b=document.createElement('button');b.textContent='x';b.style.minHeight='32px';b.onclick=async()=>{await db2.doc('admins/'+d.id).delete();draw()};li.appendChild(b);ul.appendChild(li)})});draw();
     $('admAdd').onclick=async()=>{const em=$('admEmail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return;try{await db2.doc('admins/'+em).set({ts:Date.now()});$('admEmail').value='';draw()}catch(e){$('admMsg').textContent=t('saveFail')}}}})();
 /* ---- connect ---- */
